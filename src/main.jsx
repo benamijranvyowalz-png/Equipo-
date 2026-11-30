@@ -30,6 +30,7 @@ function App() {
   const [tasks, setTasks] = useState([]);
   const [scheduleSlots, setScheduleSlots] = useState([]);
   const [teamMembers, setTeamMembers] = useState([]);
+  const [assets, setAssets] = useState([]);
   
 
   useEffect(() => {
