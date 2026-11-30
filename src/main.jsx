@@ -29,6 +29,7 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [tasks, setTasks] = useState([]);
   const [scheduleSlots, setScheduleSlots] = useState([]);
+  const [teamMembers, setTeamMembers] = useState([]);
   
 
   useEffect(() => {
@@ -65,6 +66,14 @@ function App() {
       setProfile(data);
 
       if (data?.status === "active") {
+        const { data: memberData, error: memberError } = await supabase
+  .from("team_directory_entries")
+  .select("id, full_name, app_role")
+  .order("full_name", { ascending: true });
+
+if (!memberError) {
+  setTeamMembers(memberData || []);
+}
         const { data: taskData } = await supabase
           .from("tasks")
           .select("id, title, due_at, completed_at")
@@ -279,15 +288,49 @@ if (!slotError) {
         )}
 
         {tab === "Team" && (
-          <PageHeading
-            eyebrow="PEOPLE & PURPOSE"
-            title="Your team"
-            description="Stay connected with the people you serve alongside."
-          >
-            <EmptyContent icon={Users} text="Your team directory will appear here." />
-          </PageHeading>
-        )}
+  <>
+    <section className="welcome">
+      <p className="eyebrow">PEOPLE & PURPOSE</p>
+      <h1>Your team</h1>
+      <p className="muted">
+        The people you serve alongside.
+      </p>
+    </section>
 
+    <div className="section-heading">
+      <h2>Team directory</h2>
+      <span className="muted small">
+        {teamMembers.length} members
+      </span>
+    </div>
+
+    {teamMembers.length > 0 ? (
+      <section className="task-list">
+        {teamMembers.map(member => (
+          <article className="task-row" key={member.id}>
+            <Users size={21} />
+            <span>
+              {member.full_name}
+              <small>
+                {member.app_role === "admin"
+                  ? "Administrator"
+                  : member.app_role === "leader"
+                  ? "Team leader"
+                  : "Team member"}
+              </small>
+            </span>
+            <ChevronRight size={17} />
+          </article>
+        ))}
+      </section>
+    ) : (
+      <EmptyContent
+        icon={Users}
+        text="No team members are available yet."
+      />
+    )}
+  </>
+)}
         
 {tab === "Schedule" && (
   <>
