@@ -5,6 +5,10 @@ import {
   Home, CalendarDays, Users, Library, Bell,
   ChevronRight, CheckCircle2, Clock3, Music2,
   Menu, LogOut, Search, Plus, Sparkles
+  import {
+  FileText,
+  Users,
+  ChevronRight
 } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import "./styles.css";
