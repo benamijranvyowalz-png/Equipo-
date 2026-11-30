@@ -75,6 +75,16 @@ function App() {
 if (!memberError) {
   setTeamMembers(memberData || []);
 }
+        const { data: assetData, error: assetError } = await supabase
+  .from("assets")
+  .select("id, name, type, size_bytes, tags, created_at")
+  .is("deleted_at", null)
+  .order("created_at", { ascending: false })
+  .limit(50);
+
+if (!assetError) {
+  setAssets(assetData || []);
+}
         const { data: taskData } = await supabase
           .from("tasks")
           .select("id, title, due_at, completed_at")
