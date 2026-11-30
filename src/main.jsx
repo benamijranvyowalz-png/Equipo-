@@ -28,6 +28,8 @@ function App() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [tasks, setTasks] = useState([]);
+  const [scheduleSlots, setScheduleSlots] = useState([]);
+  
 
   useEffect(() => {
     if (!supabase) {
@@ -70,6 +72,15 @@ function App() {
           .limit(10);
 
         setTasks(taskData || []);
+        const { data: slotData, error: slotError } = await supabase
+  .from("schedule_slots")
+  .select("id, starts_at, ends_at, role, venue")
+  .order("starts_at", { ascending: true })
+  .limit(20);
+
+if (!slotError) {
+  setScheduleSlots(slotData || []);
+}
       }
     }
 
@@ -277,7 +288,49 @@ function App() {
           </PageHeading>
         )}
 
-        {tab === "Library" && (
+        
+{tab === "Schedule" && (
+  <>
+    <section className="welcome">
+      <p className="eyebrow">PLAN AHEAD</p>
+      <h1>Your schedule</h1>
+      <p className="muted">
+        Your upcoming services and assignments.
+      </p>
+    </section>
+
+    <div className="section-heading">
+      <h2>Upcoming assignments</h2>
+      <span className="muted small">
+        {scheduleSlots.length} scheduled
+      </span>
+    </div>
+
+    {scheduleSlots.length > 0 ? (
+      <section className="task-list">
+        {scheduleSlots.map(slot => (
+          <article className="task-row" key={slot.id}>
+            <CalendarDays size={22} />
+            <span>
+              {slot.role || "Service assignment"}
+              <small>
+                {new Date(slot.starts_at).toLocaleString()}
+                {slot.venue ? ` · ${slot.venue}` : ""}
+              </small>
+            </span>
+            <Clock3 size={18} />
+          </article>
+        ))}
+      </section>
+    ) : (
+      <EmptyContent
+        icon={CalendarDays}
+        text="No upcoming assignments are available yet."
+      />
+    )}
+  </>
+)}
+        
           <PageHeading
             eyebrow="TEAM RESOURCES"
             title="Library"
