@@ -10,6 +10,16 @@ import { supabase } from "./lib/supabase";
 import "./styles.css";
 
 function App() {
+  
+  useEffect(() => {
+    if ("serviceWorker" in navigator && import.meta.env.PROD) {
+      navigator.serviceWorker.register("/sw.js")
+        .catch(error => {
+          console.error("Equipo service worker registration failed:", error);
+        });
+    }
+  }, []);
+  
   const [tab, setTab] = useState("Home");
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
