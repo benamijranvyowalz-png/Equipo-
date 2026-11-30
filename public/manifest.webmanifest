@@ -1,0 +1,15 @@
+
+{
+  "id": "/",
+  "name": "Equipo — Church Media Team",
+  "short_name": "Equipo",
+  "description": "Your church media team workspace.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#11121d",
+  "theme_color": "#191a27",
+  "categories": ["productivity", "utilities"],
+  "icons": []
+}
