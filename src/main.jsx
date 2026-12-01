@@ -2,67 +2,34 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Home,
-  CalendarDays,
-  Users,
-  Library,
-  Bell,
-  ChevronRight,
-  CheckCircle2,
-  Clock3,
-  Sparkles,
-  FileText,
-  Search,
-  LogOut
+  Home, CalendarDays, Users, Library, ChevronRight,
+  CheckCircle2, Clock3, Sparkles, FileText, Search, LogOut
 } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import "./styles.css";
 
 const DAILY_SCRIPTURES = [
-  {
-    verse: "Lamentations 3:22–23",
-    text: "His mercies never come to an end; they are new every morning."
-  },
-  {
-    verse: "Psalm 46:10",
-    text: "Be still, and know that I am God."
-  },
-  {
-    verse: "Proverbs 3:5–6",
-    text: "Trust in the Lord with all your heart."
-  },
-  {
-    verse: "Isaiah 40:31",
-    text: "Those who hope in the Lord will renew their strength."
-  },
-  {
-    verse: "John 15:5",
-    text: "Whoever remains in me and I in them bears much fruit."
-  },
-  {
-    verse: "Psalm 100:2",
-    text: "Serve the Lord with gladness; come before him with joyful songs."
-  },
-  {
-    verse: "Colossians 3:23",
-    text: "Whatever you do, work at it with all your heart."
-  }
+  { verse: "Lamentations 3:22–23", text: "His mercies never come to an end; they are new every morning." },
+  { verse: "Psalm 46:10", text: "Be still, and know that I am God." },
+  { verse: "Proverbs 3:5–6", text: "Trust in the Lord with all your heart." },
+  { verse: "Isaiah 40:31", text: "Those who hope in the Lord will renew their strength." },
+  { verse: "John 15:5", text: "Whoever remains in me and I in them bears much fruit." },
+  { verse: "Psalm 100:2", text: "Serve the Lord with gladness; come before him with joyful songs." },
+  { verse: "Colossians 3:23", text: "Whatever you do, work at it with all your heart." }
 ];
 
 function getDailyScripture() {
   const now = new Date();
   const start = new Date(now.getFullYear(), 0, 0);
-  const dayNumber = Math.floor((now - start) / 86400000);
-  return DAILY_SCRIPTURES[dayNumber % DAILY_SCRIPTURES.length];
+  const day = Math.floor((now - start) / 86400000);
+  return DAILY_SCRIPTURES[day % DAILY_SCRIPTURES.length];
 }
 
 function Brand() {
   return (
     <div className="brand">
       <div className="brand-mark" aria-label="Equipo logo">
-        <span />
-        <span />
-        <span />
+        <span /><span /><span />
       </div>
       <strong>equipo</strong>
     </div>
@@ -88,61 +55,33 @@ function WelcomeScreen({ onGetStarted, onSignIn }) {
 
       <div className="welcome-brand-wrap">
         <Brand />
-        <span className="welcome-kicker">
-          ONE TEAM · ONE PURPOSE
-        </span>
+        <span className="welcome-kicker">ONE TEAM · ONE PURPOSE</span>
       </div>
 
       <section className="welcome-copy">
-        <div className="welcome-emblem">
-          <span />
-          <span />
-          <span />
-        </div>
-
+        <div className="welcome-emblem"><span /><span /><span /></div>
         <p className="eyebrow">WELCOME TO EQUIPO</p>
-
-        <h1>
-          Serve together.
-          <br />
-          <span>Make it meaningful.</span>
-        </h1>
-
+        <h1>Serve together.<br /><span>Make it meaningful.</span></h1>
         <p className="welcome-description">
           A place for your team to plan, serve, and make every moment count.
         </p>
 
         <div className="daily-scripture">
-          <div className="scripture-label">
-            TODAY'S SCRIPTURE
-          </div>
-
+          <div className="scripture-label">TODAY'S SCRIPTURE</div>
           <p>“{scripture.text}”</p>
           <span>{scripture.verse}</span>
         </div>
 
-        <button
-          className="welcome-cta"
-          type="button"
-          onClick={onGetStarted}
-        >
-          Get Started
-          <ChevronRight size={19} />
+        <button className="welcome-cta" type="button" onClick={onGetStarted}>
+          Get Started <ChevronRight size={19} />
         </button>
 
-        <button
-          className="welcome-signin"
-          type="button"
-          onClick={onSignIn}
-        >
-          Already part of Equipo?
-          <strong>Sign in</strong>
+        <button className="welcome-signin" type="button" onClick={onSignIn}>
+          Already part of Equipo? <strong>Sign in</strong>
         </button>
       </section>
 
-      <div className="welcome-footer">
-        PAG KOTIDO CITY CHURCH
-      </div>
+      <div className="welcome-footer">PAG KOTIDO CITY CHURCH</div>
     </main>
   );
 }
@@ -151,21 +90,26 @@ function App() {
   const [tab, setTab] = useState("Home");
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
   const [authMode, setAuthMode] = useState("signup");
   const [showWelcome, setShowWelcome] = useState(true);
+  const [forgotPasswordMode, setForgotPasswordMode] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [recoveryPassword, setRecoveryPassword] = useState("");
+  const [recoveryConfirmPassword, setRecoveryConfirmPassword] = useState("");
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [sectionId, setSectionId] = useState("");
   const [position, setPosition] = useState("main");
   const [sections, setSections] = useState([]);
-  const [success, setSuccess] = useState("");
-  const [submitting, setSubmitting] = useState(false);
 
   const [tasks, setTasks] = useState([]);
   const [scheduleSlots, setScheduleSlots] = useState([]);
@@ -190,9 +134,17 @@ function App() {
       setLoading(false);
     });
 
-    const { data } = supabase.auth.onAuthStateChange(
-      (_event, newSession) => setSession(newSession)
-    );
+    const { data } = supabase.auth.onAuthStateChange((event, newSession) => {
+      setSession(newSession);
+
+      if (event === "PASSWORD_RECOVERY") {
+        setRecoveryMode(true);
+        setForgotPasswordMode(false);
+        setShowWelcome(false);
+        setError("");
+        setSuccess("");
+      }
+    });
 
     return () => data.subscription.unsubscribe();
   }, []);
@@ -240,7 +192,6 @@ function App() {
       }
 
       setProfile(data);
-
       if (data.status !== "active") return;
 
       const { data: taskData, error: taskError } = await supabase
@@ -248,7 +199,6 @@ function App() {
         .select("id, title, due_at, completed_at")
         .order("due_at", { ascending: true })
         .limit(10);
-
       if (!taskError) setTasks(taskData || []);
 
       const { data: slotData, error: slotError } = await supabase
@@ -256,14 +206,12 @@ function App() {
         .select("id, starts_at, ends_at, role, venue")
         .order("starts_at", { ascending: true })
         .limit(20);
-
       if (!slotError) setScheduleSlots(slotData || []);
 
       const { data: memberData, error: memberError } = await supabase
         .from("team_directory_entries")
         .select("id, full_name, app_role")
         .order("full_name", { ascending: true });
-
       if (!memberError) setTeamMembers(memberData || []);
 
       const { data: assetData, error: assetError } = await supabase
@@ -272,7 +220,6 @@ function App() {
         .is("deleted_at", null)
         .order("created_at", { ascending: false })
         .limit(50);
-
       if (!assetError) setAssets(assetData || []);
     }
 
@@ -295,6 +242,86 @@ function App() {
     });
 
     if (error) setError(error.message);
+  }
+
+  async function requestPasswordReset(event) {
+    event.preventDefault();
+    setError("");
+    setSuccess("");
+
+    if (!supabase) {
+      setError("Supabase is not configured.");
+      return;
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) {
+      setError("Enter your email address first.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+        redirectTo: window.location.origin
+      });
+
+      if (error) throw error;
+
+      setSuccess(
+        "Password reset email sent. Open the latest email and follow its link to choose a new password."
+      );
+    } catch (err) {
+      setError(err.message || "Could not send the password reset email.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function updateRecoveredPassword(event) {
+    event.preventDefault();
+    setError("");
+    setSuccess("");
+
+    if (recoveryPassword.length < 8) {
+      setError("Your new password must contain at least 8 characters.");
+      return;
+    }
+
+    if (recoveryPassword !== recoveryConfirmPassword) {
+      setError("The passwords do not match.");
+      return;
+    }
+
+    if (!supabase) {
+      setError("Supabase is not configured.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const { error } = await supabase.auth.updateUser({
+        password: recoveryPassword
+      });
+
+      if (error) throw error;
+
+      await supabase.auth.signOut();
+      setRecoveryMode(false);
+      setRecoveryPassword("");
+      setRecoveryConfirmPassword("");
+      setPassword("");
+      setAuthMode("signin");
+      setForgotPasswordMode(false);
+      setShowWelcome(false);
+      setSuccess("Your password has been updated. Sign in with your new password.");
+    } catch (err) {
+      setError(
+        err.message || "Could not update your password. Request a fresh reset link and try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   async function signUp(event) {
@@ -323,7 +350,6 @@ function App() {
     }
 
     setSubmitting(true);
-
     try {
       const { data, error } = await supabase.auth.signUp({
         email: email.trim().toLowerCase(),
@@ -339,14 +365,10 @@ function App() {
       });
 
       if (error) throw error;
-
-      if (data.session) {
-        await supabase.auth.signOut();
-      }
+      if (data.session) await supabase.auth.signOut();
 
       setPassword("");
       setAuthMode("signin");
-
       setSuccess(
         data.session
           ? "Your application has been submitted. Please wait for administrator approval."
@@ -362,10 +384,7 @@ function App() {
   async function toggleTask(task) {
     if (!supabase) return;
 
-    const completed = task.completed_at
-      ? null
-      : new Date().toISOString();
-
+    const completed = task.completed_at ? null : new Date().toISOString();
     const { error } = await supabase
       .from("tasks")
       .update({ completed_at: completed })
@@ -374,9 +393,7 @@ function App() {
     if (!error) {
       setTasks(current =>
         current.map(item =>
-          item.id === task.id
-            ? { ...item, completed_at: completed }
-            : item
+          item.id === task.id ? { ...item, completed_at: completed } : item
         )
       );
     }
@@ -388,22 +405,63 @@ function App() {
 
   const filteredAssets = assets.filter(asset => {
     const query = librarySearch.trim().toLowerCase();
-
     if (!query) return true;
 
-    const tags = Array.isArray(asset.tags)
-      ? asset.tags
-      : [asset.tags || ""];
-
-    return [
-      asset.name || "",
-      asset.type || "",
-      ...tags
-    ].join(" ").toLowerCase().includes(query);
+    const tags = Array.isArray(asset.tags) ? asset.tags : [asset.tags || ""];
+    return [asset.name || "", asset.type || "", ...tags]
+      .join(" ")
+      .toLowerCase()
+      .includes(query);
   });
 
   if (loading) {
     return <div className="loading">Loading Equipo...</div>;
+  }
+
+  if (recoveryMode) {
+    return (
+      <main className="auth-screen">
+        <div className="auth-card">
+          <Brand />
+          <p className="eyebrow">ACCOUNT SECURITY</p>
+          <h1>Choose a new password.</h1>
+          <p className="muted">
+            Set a new password for your Equipo account. Use at least 8 characters.
+          </p>
+
+          <form onSubmit={updateRecoveredPassword}>
+            <label>New password</label>
+            <input
+              type="password"
+              value={recoveryPassword}
+              onChange={e => setRecoveryPassword(e.target.value)}
+              placeholder="At least 8 characters"
+              autoComplete="new-password"
+              minLength={8}
+              required
+            />
+
+            <label>Confirm new password</label>
+            <input
+              type="password"
+              value={recoveryConfirmPassword}
+              onChange={e => setRecoveryConfirmPassword(e.target.value)}
+              placeholder="Enter the new password again"
+              autoComplete="new-password"
+              minLength={8}
+              required
+            />
+
+            {error && <p className="error">{error}</p>}
+
+            <button className="primary-button" type="submit" disabled={submitting}>
+              {submitting ? "Updating..." : "Update password"}
+              <ChevronRight size={18} />
+            </button>
+          </form>
+        </div>
+      </main>
+    );
   }
 
   if (!session && showWelcome) {
@@ -426,154 +484,173 @@ function App() {
       <main className="auth-screen">
         <div className="auth-card">
           <Brand />
-
           <p className="eyebrow">YOUR TEAM. ONE PURPOSE.</p>
 
-          <h1>
-            {authMode === "signin"
-              ? "Welcome back."
-              : "Join your team."}
-          </h1>
+          {forgotPasswordMode ? (
+            <>
+              <h1>Reset your password.</h1>
+              <p className="muted">
+                Enter the email address linked to your Equipo account. We'll send you a secure reset link.
+              </p>
 
-          <p className="muted">
-            {authMode === "signin"
-              ? "Sign in to continue to your team workspace."
-              : "Create your account and request to join the media team."}
-          </p>
-
-          <form onSubmit={authMode === "signin" ? signIn : signUp}>
-            {authMode === "signup" && (
-              <>
-                <label>Full name</label>
+              <form onSubmit={requestPasswordReset}>
+                <label>Email address</label>
                 <input
-                  type="text"
-                  value={fullName}
-                  onChange={e => setFullName(e.target.value)}
-                  placeholder="Your full name"
-                  autoComplete="name"
+                  type="email"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  autoComplete="email"
                   required
                 />
 
-                <label>Phone number</label>
+                {error && <p className="error">{error}</p>}
+                {success && <p className="success-message">{success}</p>}
+
+                <button className="primary-button" type="submit" disabled={submitting}>
+                  {submitting ? "Sending..." : "Send reset link"}
+                  <ChevronRight size={18} />
+                </button>
+              </form>
+
+              <button
+                className="auth-switch"
+                type="button"
+                onClick={() => {
+                  setForgotPasswordMode(false);
+                  setError("");
+                  setSuccess("");
+                }}
+              >
+                Back to sign in
+              </button>
+            </>
+          ) : (
+            <>
+              <h1>{authMode === "signin" ? "Welcome back." : "Join your team."}</h1>
+              <p className="muted">
+                {authMode === "signin"
+                  ? "Sign in to continue to your team workspace."
+                  : "Create your account and request to join the media team."}
+              </p>
+
+              <form onSubmit={authMode === "signin" ? signIn : signUp}>
+                {authMode === "signup" && (
+                  <>
+                    <label>Full name</label>
+                    <input
+                      type="text"
+                      value={fullName}
+                      onChange={e => setFullName(e.target.value)}
+                      placeholder="Your full name"
+                      autoComplete="name"
+                      required
+                    />
+
+                    <label>Phone number</label>
+                    <input
+                      type="tel"
+                      value={phone}
+                      onChange={e => setPhone(e.target.value)}
+                      placeholder="Your phone number"
+                      autoComplete="tel"
+                      required
+                    />
+
+                    <label>Team section</label>
+                    <select
+                      value={sectionId}
+                      onChange={e => setSectionId(e.target.value)}
+                      required
+                      disabled={!sections.length}
+                    >
+                      {!sections.length && <option value="">Loading sections...</option>}
+                      {sections.map(section => (
+                        <option key={section.id} value={section.id}>{section.name}</option>
+                      ))}
+                    </select>
+
+                    <label>Position</label>
+                    <select value={position} onChange={e => setPosition(e.target.value)}>
+                      <option value="main">Main</option>
+                      <option value="assistant">Assistant</option>
+                    </select>
+                  </>
+                )}
+
+                <label>Email address</label>
                 <input
-                  type="tel"
-                  value={phone}
-                  onChange={e => setPhone(e.target.value)}
-                  placeholder="Your phone number"
-                  autoComplete="tel"
+                  type="email"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  autoComplete="email"
                   required
                 />
 
-                <label>Team section</label>
-                <select
-                  value={sectionId}
-                  onChange={e => setSectionId(e.target.value)}
+                <label>Password</label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  placeholder={authMode === "signup" ? "At least 8 characters" : "Your password"}
+                  autoComplete={authMode === "signup" ? "new-password" : "current-password"}
+                  minLength={authMode === "signup" ? 8 : 1}
                   required
-                  disabled={!sections.length}
+                />
+
+                {error && <p className="error">{error}</p>}
+                {success && <p className="success-message">{success}</p>}
+
+                <button
+                  className="primary-button"
+                  type="submit"
+                  disabled={submitting || (authMode === "signup" && !sections.length)}
                 >
-                  {!sections.length && (
-                    <option value="">Loading sections...</option>
-                  )}
+                  {submitting
+                    ? "Please wait..."
+                    : authMode === "signin" ? "Sign in" : "Create account"}
+                  <ChevronRight size={18} />
+                </button>
+              </form>
 
-                  {sections.map(section => (
-                    <option key={section.id} value={section.id}>
-                      {section.name}
-                    </option>
-                  ))}
-                </select>
-
-                <label>Position</label>
-                <select
-                  value={position}
-                  onChange={e => setPosition(e.target.value)}
+              {authMode === "signin" && (
+                <button
+                  className="auth-switch"
+                  type="button"
+                  onClick={() => {
+                    setForgotPasswordMode(true);
+                    setError("");
+                    setSuccess("");
+                  }}
                 >
-                  <option value="main">Main</option>
-                  <option value="assistant">Assistant</option>
-                </select>
-              </>
-            )}
+                  Forgot your password?
+                </button>
+              )}
 
-            <label>Email address</label>
-            <input
-              type="email"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              autoComplete="email"
-              required
-            />
+              <button
+                className="auth-switch"
+                type="button"
+                onClick={() => {
+                  setAuthMode(current => current === "signin" ? "signup" : "signin");
+                  setError("");
+                  setSuccess("");
+                }}
+              >
+                {authMode === "signin"
+                  ? "New to Equipo? Create an account"
+                  : "Already registered? Sign in"}
+              </button>
 
-            <label>Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={e => setPassword(e.target.value)}
-              placeholder={
-                authMode === "signup"
-                  ? "At least 8 characters"
-                  : "Your password"
-              }
-              autoComplete={
-                authMode === "signup"
-                  ? "new-password"
-                  : "current-password"
-              }
-              minLength={authMode === "signup" ? 8 : 1}
-              required
-            />
+              <p className="muted small">
+                New registrations require administrator approval before team access.
+              </p>
 
-            {error && <p className="error">{error}</p>}
-
-            {success && (
-              <p className="success-message">{success}</p>
-            )}
-
-            <button
-              className="primary-button"
-              type="submit"
-              disabled={
-                submitting ||
-                (authMode === "signup" && !sections.length)
-              }
-            >
-              {submitting
-                ? "Please wait..."
-                : authMode === "signin"
-                  ? "Sign in"
-                  : "Create account"}
-
-              <ChevronRight size={18} />
-            </button>
-          </form>
-
-          <button
-            className="auth-switch"
-            type="button"
-            onClick={() => {
-              setAuthMode(current =>
-                current === "signin" ? "signup" : "signin"
-              );
-              setError("");
-              setSuccess("");
-            }}
-          >
-            {authMode === "signin"
-              ? "New to Equipo? Create an account"
-              : "Already registered? Sign in"}
-          </button>
-
-          <p className="muted small">
-            New registrations require administrator approval
-            before team access.
-          </p>
-
-          <button
-            className="welcome-signin"
-            type="button"
-            onClick={() => setShowWelcome(true)}
-          >
-            Back to welcome screen
-          </button>
+              <button className="welcome-signin" type="button" onClick={() => setShowWelcome(true)}>
+                Back to welcome screen
+              </button>
+            </>
+          )}
         </div>
       </main>
     );
@@ -584,17 +661,11 @@ function App() {
       <main className="auth-screen">
         <div className="auth-card">
           <Brand />
-
           <h1>Account pending</h1>
-
           <p className="muted">
-            Your account is not yet approved for team access.
-            Please contact your team administrator.
+            Your account is not yet approved for team access. Please contact your team administrator.
           </p>
-
-          <button className="secondary-button" onClick={signOut}>
-            Sign out
-          </button>
+          <button className="secondary-button" onClick={signOut}>Sign out</button>
         </div>
       </main>
     );
@@ -604,53 +675,29 @@ function App() {
     <div className="app-shell">
       <header className="topbar">
         <Brand />
-
-        <button
-          className="icon-button"
-          aria-label="Sign out"
-          onClick={signOut}
-        >
+        <button className="icon-button" aria-label="Sign out" onClick={signOut}>
           <LogOut size={19} />
         </button>
       </header>
-
-      <main className="content">
+  <main className="content">
         {tab === "Home" && (
           <>
             <section className="welcome">
               <p className="eyebrow">PAG KOTIDO CITY CHURCH</p>
-
-              <h1>
-                Good day, {profile.full_name?.split(" ")[0] || "there"}.
-              </h1>
-
-              <p className="muted">
-                Let's make every moment count.
-              </p>
+              <h1>Good day, {profile.full_name?.split(" ")[0] || "there"}.</h1>
+              <p className="muted">Let's make every moment count.</p>
             </section>
 
             <section className="hero-card">
               <div className="hero-glow" />
-
               <div className="hero-top">
                 <span className="eyebrow">YOUR NEXT SERVICE</span>
                 <span className="live-dot">UPCOMING</span>
               </div>
-
               <h2>Your next assignment<br />starts here.</h2>
-
-              <p className="muted">
-                Your upcoming service details will appear here.
-              </p>
-
-              <button
-                className="hero-footer"
-                onClick={() => setTab("Schedule")}
-              >
-                <span>
-                  <CalendarDays size={16} /> Schedule
-                </span>
-
+              <p className="muted">Your upcoming service details will appear here.</p>
+              <button className="hero-footer" onClick={() => setTab("Schedule")}>
+                <span><CalendarDays size={16} /> Schedule</span>
                 <ChevronRight size={18} />
               </button>
             </section>
@@ -660,58 +707,30 @@ function App() {
                 <p className="eyebrow">YOUR WORKSPACE</p>
                 <h2>This week</h2>
               </div>
-
-              <span className="muted small">
-                {tasks.length} tasks
-              </span>
+              <span className="muted small">{tasks.length} tasks</span>
             </div>
 
             <section className="task-list">
-              {tasks.length ? (
-                tasks.map(task => (
-                  <button
-                    className="task-row"
-                    key={task.id}
-                    onClick={() => toggleTask(task)}
-                  >
-                    <CheckCircle2
-                      size={21}
-                      className={task.completed_at ? "done" : ""}
-                    />
-
-                    <span className={task.completed_at ? "task-done" : ""}>
-                      {task.title}
-
-                      <small>
-                        {task.due_at
-                          ? new Date(task.due_at).toLocaleDateString()
-                          : "No due date"}
-                      </small>
-                    </span>
-
-                    <ChevronRight size={17} />
-                  </button>
-                ))
-              ) : (
-                <EmptyContent
-                  icon={CheckCircle2}
-                  text="No tasks to show yet. Your assigned tasks will appear here."
-                />
+              {tasks.length ? tasks.map(task => (
+                <button className="task-row" key={task.id} onClick={() => toggleTask(task)}>
+                  <CheckCircle2 size={21} className={task.completed_at ? "done" : ""} />
+                  <span className={task.completed_at ? "task-done" : ""}>
+                    {task.title}
+                    <small>{task.due_at ? new Date(task.due_at).toLocaleDateString() : "No due date"}</small>
+                  </span>
+ <ChevronRight size={17} />
+                </button>
+              )) : (
+                <EmptyContent icon={CheckCircle2} text="No tasks to show yet. Your assigned tasks will appear here." />
               )}
             </section>
 
             <section className="quick-card">
-              <div className="quick-icon">
-                <Sparkles size={20} />
-              </div>
-
+              <div className="quick-icon"><Sparkles size={20} /></div>
               <div>
                 <strong>Stay connected</strong>
-                <p className="muted small">
-                  Keep your schedule and team updates close.
-                </p>
+                <p className="muted small">Keep your schedule and team updates close.</p>
               </div>
-
               <ChevronRight size={18} />
             </section>
           </>
@@ -722,44 +741,26 @@ function App() {
             <section className="welcome">
               <p className="eyebrow">PLAN AHEAD</p>
               <h1>Your schedule</h1>
-
-              <p className="muted">
-                Your upcoming services and assignments.
-              </p>
+              <p className="muted">Your upcoming services and assignments.</p>
             </section>
-
             <div className="section-heading">
               <h2>Upcoming assignments</h2>
-
-              <span className="muted small">
-                {scheduleSlots.length} scheduled
-              </span>
+              <span className="muted small">{scheduleSlots.length} scheduled</span>
             </div>
-
             {scheduleSlots.length ? (
               <section className="task-list">
                 {scheduleSlots.map(slot => (
                   <article className="task-row" key={slot.id}>
                     <CalendarDays size={22} />
-
                     <span>
                       {slot.role || "Service assignment"}
-
-                      <small>
-                        {new Date(slot.starts_at).toLocaleString()}
-                        {slot.venue ? ` · ${slot.venue}` : ""}
-                      </small>
-                    </span>
-
+</span>
                     <Clock3 size={18} />
                   </article>
                 ))}
               </section>
             ) : (
-              <EmptyContent
-                icon={CalendarDays}
-                text="No upcoming assignments are available yet."
-              />
+              <EmptyContent icon={CalendarDays} text="No upcoming assignments are available yet." />
             )}
           </>
         )}
@@ -769,45 +770,30 @@ function App() {
             <section className="welcome">
               <p className="eyebrow">PEOPLE & PURPOSE</p>
               <h1>Your team</h1>
-
-              <p className="muted">
-                The people you serve alongside.
-              </p>
+              <p className="muted">The people you serve alongside.</p>
             </section>
-
             <div className="section-heading">
               <h2>Team directory</h2>
-
-              <span className="muted small">
-                {teamMembers.length} members
-              </span>
+              <span className="muted small">{teamMembers.length} members</span>
             </div>
-
             {teamMembers.length ? (
               <section className="task-list">
                 {teamMembers.map(member => (
                   <article className="task-row" key={member.id}>
                     <Users size={21} />
-
                     <span>
                       {member.full_name}
                       <small>
-                        {member.app_role === "admin"
-                          ? "Administrator"
-                          : member.app_role === "leader"
-                            ? "Team leader"
-                            : "Team member"}
+                        {member.app_role === "admin" ? "Administrator"
+                          : member.app_role === "leader" ? "Team leader" : "Team member"}
                       </small>
                     </span>
                   </article>
                 ))}
               </section>
             ) : (
-              <EmptyContent
-icon={Users}
-                text="Your team directory will appear here when members are available."
-              />
-            )}
+              <EmptyContent icon={Users} text="Your team directory will appear here when members are available." />
+)}
           </>
         )}
 
@@ -816,10 +802,7 @@ icon={Users}
             <section className="welcome">
               <p className="eyebrow">TEAM RESOURCES</p>
               <h1>Your library</h1>
-
-              <p className="muted">
-                Find the files and resources shared with your team.
-              </p>
+              <p className="muted">Find the files and resources shared with your team.</p>
             </section>
 
             <div className="library-search">
@@ -835,9 +818,7 @@ icon={Users}
 
             <div className="section-heading">
               <h2>Shared resources</h2>
-<span className="muted small">
-                {filteredAssets.length} files
-              </span>
+              <span className="muted small">{filteredAssets.length} files</span>
             </div>
 
             {filteredAssets.length ? (
@@ -845,17 +826,15 @@ icon={Users}
                 {filteredAssets.map(asset => (
                   <article className="task-row" key={asset.id}>
                     <FileText size={21} />
-
                     <span>
                       {asset.name}
                       <small>
                         {asset.type || "Shared file"}
                         {asset.size_bytes
-                          ? ` · ${(asset.size_bytes / 1024 / 1024).toFixed(1)} MB`
+? ` · ${(asset.size_bytes / 1024 / 1024).toFixed(1)} MB`
                           : ""}
                       </small>
                     </span>
-
                     <ChevronRight size={17} />
                   </article>
                 ))}
@@ -863,11 +842,7 @@ icon={Users}
             ) : (
               <EmptyContent
                 icon={Library}
-                text={
-                  librarySearch
-                    ? "No resources match your search."
-                    : "Shared team resources will appear here."
-}
+                text={librarySearch ? "No resources match your search." : "Shared team resources will appear here."}
               />
             )}
           </>
@@ -882,7 +857,6 @@ icon={Users}
           { name: "Library", icon: Library }
         ].map(item => {
           const Icon = item.icon;
-
           return (
             <button
               key={item.name}
@@ -897,7 +871,7 @@ icon={Users}
         })}
       </nav>
     </div>
-  );
+);
 }
 
 createRoot(document.getElementById("root")).render(
