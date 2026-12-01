@@ -3,9 +3,10 @@ import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Home, CalendarDays, Users, Library, ChevronRight,
-  CheckCircle2, Clock3, Sparkles, FileText, Search, LogOut
+    CheckCircle2, Clock3, Sparkles, FileText, Search, LogOut, ShieldCheck
 } from "lucide-react";
 import { supabase } from "./lib/supabase";
+import AdminDashboard from "./AdminDashboard";
 import "./styles.css";
 
 const DAILY_SCRIPTURES = [
@@ -796,6 +797,9 @@ function App() {
 )}
           </>
         )}
+{tab === "Admin" && profile.role === "admin" && (
+  <AdminDashboard session={session} />
+)}
 
         {tab === "Library" && (
           <>
@@ -854,7 +858,8 @@ function App() {
           { name: "Home", icon: Home },
           { name: "Schedule", icon: CalendarDays },
           { name: "Team", icon: Users },
-          { name: "Library", icon: Library }
+{ name: "Library", icon: Library },
+...(profile.role === "admin" ? [{ name: "Admin", icon: ShieldCheck }] : [])
         ].map(item => {
           const Icon = item.icon;
           return (
