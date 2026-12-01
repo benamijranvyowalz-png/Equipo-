@@ -679,4 +679,47 @@ function App() {
           { name: "Schedule", icon: CalendarDays },
           { name: "Team", icon: Users },
           { name: "Library", icon: Library }
-        ].map
+        
+].map(({ name, icon: Icon }) => (
+          <button
+            key={name}
+            type="button"
+            className={`nav-item ${tab === name ? "active" : ""}`}
+            onClick={() => setTab(name)}
+          >
+            <Icon size={21} />
+            <span>{name}</span>
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+function Brand() {
+  return (
+    <div className="brand">
+      <div className="brand-mark">
+        <span />
+        <span />
+        <span />
+      </div>
+      <span>Equipo</span>
+    </div>
+  );
+}
+
+function EmptyContent({ icon: Icon, text }) {
+  return (
+    <div className="empty-state">
+      <Icon size={25} />
+      <p>{text}</p>
+    </div>
+  );
+}
+
+createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
