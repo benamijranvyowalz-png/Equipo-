@@ -2,8 +2,18 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Home, CalendarDays, Users, Library, Bell, ChevronRight,
-  CheckCircle2, Clock3, Sparkles, FileText, Search
+  Home,
+  CalendarDays,
+  Users,
+  Library,
+  Bell,
+  ChevronRight,
+  CheckCircle2,
+  Clock3,
+  Sparkles,
+  FileText,
+  Search,
+  LogOut
 } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import "./styles.css";
@@ -44,6 +54,28 @@ function getDailyScripture() {
   const start = new Date(now.getFullYear(), 0, 0);
   const dayNumber = Math.floor((now - start) / 86400000);
   return DAILY_SCRIPTURES[dayNumber % DAILY_SCRIPTURES.length];
+}
+
+function Brand() {
+  return (
+    <div className="brand">
+      <div className="brand-mark" aria-label="Equipo logo">
+        <span />
+        <span />
+        <span />
+      </div>
+      <strong>equipo</strong>
+    </div>
+  );
+}
+
+function EmptyContent({ icon: Icon = FileText, text }) {
+  return (
+    <div className="empty-state">
+      <Icon size={25} />
+      <p>{text}</p>
+    </div>
+  );
 }
 
 function WelcomeScreen({ onGetStarted, onSignIn }) {
@@ -328,6 +360,8 @@ function App() {
   }
 
   async function toggleTask(task) {
+    if (!supabase) return;
+
     const completed = task.completed_at
       ? null
       : new Date().toISOString();
@@ -532,6 +566,14 @@ function App() {
             New registrations require administrator approval
             before team access.
           </p>
+
+          <button
+            className="welcome-signin"
+            type="button"
+            onClick={() => setShowWelcome(true)}
+          >
+            Back to welcome screen
+          </button>
         </div>
       </main>
     );
@@ -563,8 +605,12 @@ function App() {
       <header className="topbar">
         <Brand />
 
-        <button className="icon-button" aria-label="Notifications">
-          <Bell size={19} />
+        <button
+          className="icon-button"
+          aria-label="Sign out"
+          onClick={signOut}
+        >
+          <LogOut size={19} />
         </button>
       </header>
 
@@ -739,4 +785,123 @@ function App() {
 
             {teamMembers.length ? (
               <section className="task-list">
-            
+                {teamMembers.map(member => (
+                  <article className="task-row" key={member.id}>
+                    <Users size={21} />
+
+                    <span>
+                      {member.full_name}
+                      <small>
+                        {member.app_role === "admin"
+                          ? "Administrator"
+                          : member.app_role === "leader"
+                            ? "Team leader"
+                            : "Team member"}
+                      </small>
+                    </span>
+                  </article>
+                ))}
+              </section>
+            ) : (
+              <EmptyContent
+icon={Users}
+                text="Your team directory will appear here when members are available."
+              />
+            )}
+          </>
+        )}
+
+        {tab === "Library" && (
+          <>
+            <section className="welcome">
+              <p className="eyebrow">TEAM RESOURCES</p>
+              <h1>Your library</h1>
+
+              <p className="muted">
+                Find the files and resources shared with your team.
+              </p>
+            </section>
+
+            <div className="library-search">
+              <Search size={18} />
+              <input
+                type="search"
+                value={librarySearch}
+                onChange={e => setLibrarySearch(e.target.value)}
+                placeholder="Search files and resources"
+                aria-label="Search library"
+              />
+            </div>
+
+            <div className="section-heading">
+              <h2>Shared resources</h2>
+<span className="muted small">
+                {filteredAssets.length} files
+              </span>
+            </div>
+
+            {filteredAssets.length ? (
+              <section className="task-list">
+                {filteredAssets.map(asset => (
+                  <article className="task-row" key={asset.id}>
+                    <FileText size={21} />
+
+                    <span>
+                      {asset.name}
+                      <small>
+                        {asset.type || "Shared file"}
+                        {asset.size_bytes
+                          ? ` · ${(asset.size_bytes / 1024 / 1024).toFixed(1)} MB`
+                          : ""}
+                      </small>
+                    </span>
+
+                    <ChevronRight size={17} />
+                  </article>
+                ))}
+              </section>
+            ) : (
+              <EmptyContent
+                icon={Library}
+                text={
+                  librarySearch
+                    ? "No resources match your search."
+                    : "Shared team resources will appear here."
+}
+              />
+            )}
+          </>
+        )}
+      </main>
+
+      <nav className="bottom-nav" aria-label="Main navigation">
+        {[
+          { name: "Home", icon: Home },
+          { name: "Schedule", icon: CalendarDays },
+          { name: "Team", icon: Users },
+          { name: "Library", icon: Library }
+        ].map(item => {
+          const Icon = item.icon;
+
+          return (
+            <button
+              key={item.name}
+              className={`nav-item ${tab === item.name ? "active" : ""}`}
+              onClick={() => setTab(item.name)}
+              type="button"
+            >
+              <Icon size={20} />
+              <span>{item.name}</span>
+            </button>
+          );
+        })}
+      </nav>
+    </div>
+  );
+}
+
+createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
