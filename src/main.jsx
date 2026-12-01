@@ -2,17 +2,8 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Home,
-  CalendarDays,
-  Users,
-  Library,
-  Bell,
-  ChevronRight,
-  CheckCircle2,
-  Clock3,
-  Sparkles,
-  FileText,
-  Search
+  Home, CalendarDays, Users, Library, Bell, ChevronRight,
+  CheckCircle2, Clock3, Sparkles, FileText, Search
 } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import "./styles.css";
@@ -26,6 +17,15 @@ function App() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
+  const [authMode, setAuthMode] = useState("signin");
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [sectionId, setSectionId] = useState("");
+  const [position, setPosition] = useState("main");
+  const [sections, setSections] = useState([]);
+  const [success, setSuccess] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
   const [tasks, setTasks] = useState([]);
   const [scheduleSlots, setScheduleSlots] = useState([]);
   const [teamMembers, setTeamMembers] = useState([]);
@@ -34,9 +34,7 @@ function App() {
 
   useEffect(() => {
     if ("serviceWorker" in navigator && import.meta.env.PROD) {
-      navigator.serviceWorker.register("/sw.js").catch(error => {
-        console.error("Equipo service worker registration failed:", error);
-      });
+      navigator.serviceWorker.register("/sw.js").catch(console.error);
     }
   }, []);
 
@@ -59,6 +57,26 @@ function App() {
   }, []);
 
   useEffect(() => {
+    if (!supabase) return;
+
+    async function loadSections() {
+      const { data, error } = await supabase
+        .from("sections")
+        .select("id, name")
+        .eq("active", true)
+        .is("deleted_at", null)
+        .order("name");
+
+      if (!error && data) {
+        setSections(data);
+        if (data.length) setSectionId(data[0].id);
+      }
+    }
+
+    loadSections();
+  }, []);
+
+  useEffect(() => {
     if (!session || !supabase) {
       setProfile(null);
       setTasks([]);
@@ -69,13 +87,13 @@ function App() {
     }
 
     async function loadProfile() {
-      const { data, error: profileError } = await supabase
+      const { data, error } = await supabase
         .from("profiles")
         .select("id, full_name, role, status")
         .eq("id", session.user.id)
         .single();
 
-      if (profileError || !data) {
+      if (error || !data) {
         setProfile(null);
         return;
       }
@@ -90,9 +108,7 @@ function App() {
         .order("due_at", { ascending: true })
         .limit(10);
 
-      if (!taskError) {
-        setTasks(taskData || []);
-      }
+      if (!taskError) setTasks(taskData || []);
 
       const { data: slotData, error: slotError } = await supabase
         .from("schedule_slots")
@@ -100,18 +116,14 @@ function App() {
         .order("starts_at", { ascending: true })
         .limit(20);
 
-      if (!slotError) {
-        setScheduleSlots(slotData || []);
-      }
+      if (!slotError) setScheduleSlots(slotData || []);
 
       const { data: memberData, error: memberError } = await supabase
         .from("team_directory_entries")
         .select("id, full_name, app_role")
         .order("full_name", { ascending: true });
 
-      if (!memberError) {
-        setTeamMembers(memberData || []);
-      }
+      if (!memberError) setTeamMembers(memberData || []);
 
       const { data: assetData, error: assetError } = await supabase
         .from("assets")
@@ -120,9 +132,7 @@ function App() {
         .order("created_at", { ascending: false })
         .limit(50);
 
-      if (!assetError) {
-        setAssets(assetData || []);
-      }
+      if (!assetError) setAssets(assetData || []);
     }
 
     loadProfile();
@@ -131,18 +141,81 @@ function App() {
   async function signIn(event) {
     event.preventDefault();
     setError("");
+    setSuccess("");
 
     if (!supabase) {
-      setError("Supabase credentials have not been configured.");
+      setError("Supabase is not configured.");
       return;
     }
 
     const { error } = await supabase.auth.signInWithPassword({
-      email,
+      email: email.trim().toLowerCase(),
       password
     });
 
     if (error) setError(error.message);
+  }
+
+  async function signUp(event) {
+    event.preventDefault();
+    setError("");
+    setSuccess("");
+
+    if (!supabase) {
+      setError("Supabase is not configured.");
+      return;
+    }
+
+    if (!sectionId) {
+      setError("Please select your team section.");
+      return;
+    }
+
+    if (fullName.trim().length < 2 || phone.trim().length < 6) {
+      setError("Enter your full name and a valid phone number.");
+      return;
+    }
+
+    if (password.length < 8) {
+      setError("Password must contain at least 8 characters.");
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim().toLowerCase(),
+        password,
+        options: {
+          data: {
+            full_name: fullName.trim(),
+            phone: phone.trim(),
+            section_id: sectionId,
+            position
+          }
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.session) {
+        await supabase.auth.signOut();
+      }
+
+      setPassword("");
+      setAuthMode("signin");
+
+      setSuccess(
+        data.session
+          ? "Your application has been submitted. Please wait for administrator approval."
+          : "Registration received. Check your email to verify your address, then wait for administrator approval."
+      );
+    } catch (err) {
+      setError(err.message || "Registration failed. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   async function toggleTask(task) {
@@ -179,13 +252,11 @@ function App() {
       ? asset.tags
       : [asset.tags || ""];
 
-    const searchableText = [
+    return [
       asset.name || "",
       asset.type || "",
       ...tags
-    ].join(" ").toLowerCase();
-
-    return searchableText.includes(query);
+    ].join(" ").toLowerCase().includes(query);
   });
 
   if (loading) {
@@ -197,19 +268,80 @@ function App() {
       <main className="auth-screen">
         <div className="auth-card">
           <Brand />
+
           <p className="eyebrow">YOUR TEAM. ONE PURPOSE.</p>
-          <h1>Welcome back.</h1>
+
+          <h1>
+            {authMode === "signin"
+              ? "Welcome back."
+              : "Join your team."}
+          </h1>
+
           <p className="muted">
-            Sign in to continue to your team workspace.
+            {authMode === "signin"
+              ? "Sign in to continue to your team workspace."
+              : "Create your account and request to join the media team."}
           </p>
 
-          <form onSubmit={signIn}>
+          <form onSubmit={authMode === "signin" ? signIn : signUp}>
+            {authMode === "signup" && (
+              <>
+                <label>Full name</label>
+                <input
+                  type="text"
+                  value={fullName}
+                  onChange={e => setFullName(e.target.value)}
+                  placeholder="Your full name"
+                  autoComplete="name"
+                  required
+                />
+
+                <label>Phone number</label>
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={e => setPhone(e.target.value)}
+                  placeholder="Your phone number"
+                  autoComplete="tel"
+                  required
+                />
+
+                <label>Team section</label>
+                <select
+                  value={sectionId}
+                  onChange={e => setSectionId(e.target.value)}
+                  required
+                  disabled={!sections.length}
+                >
+                  {!sections.length && (
+                    <option value="">Loading sections...</option>
+                  )}
+
+                  {sections.map(section => (
+                    <option key={section.id} value={section.id}>
+                      {section.name}
+                    </option>
+                  ))}
+                </select>
+
+                <label>Position</label>
+                <select
+                  value={position}
+                  onChange={e => setPosition(e.target.value)}
+                >
+                  <option value="main">Main</option>
+                  <option value="assistant">Assistant</option>
+                </select>
+              </>
+            )}
+
             <label>Email address</label>
             <input
               type="email"
               value={email}
               onChange={e => setEmail(e.target.value)}
               placeholder="you@example.com"
+              autoComplete="email"
               required
             />
 
@@ -218,19 +350,62 @@ function App() {
               type="password"
               value={password}
               onChange={e => setPassword(e.target.value)}
-              placeholder="Your password"
+              placeholder={
+                authMode === "signup"
+                  ? "At least 8 characters"
+                  : "Your password"
+              }
+              autoComplete={
+                authMode === "signup"
+                  ? "new-password"
+                  : "current-password"
+              }
+              minLength={authMode === "signup" ? 8 : 1}
               required
             />
 
             {error && <p className="error">{error}</p>}
+            {success && (
+              <p className="success-message">{success}</p>
+            )}
 
-            <button className="primary-button" type="submit">
-              Sign in <ChevronRight size={18} />
+            <button
+              className="primary-button"
+              type="submit"
+              disabled={
+                submitting ||
+                (authMode === "signup" && !sections.length)
+              }
+            >
+              {submitting
+                ? "Please wait..."
+                : authMode === "signin"
+                  ? "Sign in"
+                  : "Create account"}
+
+              <ChevronRight size={18} />
             </button>
           </form>
 
+          <button
+            className="auth-switch"
+            type="button"
+            onClick={() => {
+              setAuthMode(current =>
+                current === "signin" ? "signup" : "signin"
+              );
+              setError("");
+              setSuccess("");
+            }}
+          >
+            {authMode === "signin"
+              ? "New to Equipo? Create an account"
+              : "Already registered? Sign in"}
+          </button>
+
           <p className="muted small">
-            Access is available to approved team members.
+            New registrations require administrator approval
+            before team access.
           </p>
         </div>
       </main>
@@ -287,13 +462,15 @@ function App() {
               <p className="muted">
                 Your upcoming service details will appear here.
               </p>
-              <div
+              <button
                 className="hero-footer"
                 onClick={() => setTab("Schedule")}
               >
-                <span><CalendarDays size={16} /> Schedule</span>
+                <span>
+                  <CalendarDays size={16} /> Schedule
+                </span>
                 <ChevronRight size={18} />
-              </div>
+              </button>
             </section>
 
             <div className="section-heading">
@@ -369,7 +546,7 @@ function App() {
               </span>
             </div>
 
-            {scheduleSlots.length > 0 ? (
+            {scheduleSlots.length ? (
               <section className="task-list">
                 {scheduleSlots.map(slot => (
                   <article className="task-row" key={slot.id}>
@@ -411,7 +588,7 @@ function App() {
               </span>
             </div>
 
-            {teamMembers.length > 0 ? (
+            {teamMembers.length ? (
               <section className="task-list">
                 {teamMembers.map(member => (
                   <article className="task-row" key={member.id}>
@@ -422,8 +599,8 @@ function App() {
                         {member.app_role === "admin"
                           ? "Administrator"
                           : member.app_role === "leader"
-                          ? "Team leader"
-                          : "Team member"}
+                            ? "Team leader"
+                            : "Team member"}
                       </small>
                     </span>
                     <ChevronRight size={17} />
@@ -466,7 +643,7 @@ function App() {
               </span>
             </div>
 
-            {filteredAssets.length > 0 ? (
+            {filteredAssets.length ? (
               <section className="task-list">
                 {filteredAssets.map(asset => (
                   <article className="task-row" key={asset.id}>
@@ -502,44 +679,4 @@ function App() {
           { name: "Schedule", icon: CalendarDays },
           { name: "Team", icon: Users },
           { name: "Library", icon: Library }
-        ].map(item => (
-          <button
-            key={item.name}
-            className={tab === item.name ? "nav-item active" : "nav-item"}
-            onClick={() => setTab(item.name)}
-          >
-            <item.icon size={21} />
-            <span>{item.name}</span>
-          </button>
-        ))}
-      </nav>
-    </div>
-  );
-}
-
-function Brand() {
-  return (
-    <div className="brand">
-      <div className="brand-mark">
-        <span /><span /><span />
-      </div>
-      <span>equipo</span>
-    </div>
-  );
-}
-
-function EmptyContent({ icon: Icon, text }) {
-  return (
-    <div className="empty-state page-empty">
-      <Icon size={28} />
-      <p>{text}</p>
-    </div>
-  );
-}
-
-createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
-           
+        ].map
