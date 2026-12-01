@@ -8,6 +8,113 @@ import {
 import { supabase } from "./lib/supabase";
 import "./styles.css";
 
+const DAILY_SCRIPTURES = [
+  {
+    verse: "Lamentations 3:22–23",
+    text: "His mercies never come to an end; they are new every morning."
+  },
+  {
+    verse: "Psalm 46:10",
+    text: "Be still, and know that I am God."
+  },
+  {
+    verse: "Proverbs 3:5–6",
+    text: "Trust in the Lord with all your heart."
+  },
+  {
+    verse: "Isaiah 40:31",
+    text: "Those who hope in the Lord will renew their strength."
+  },
+  {
+    verse: "John 15:5",
+    text: "Whoever remains in me and I in them bears much fruit."
+  },
+  {
+    verse: "Psalm 100:2",
+    text: "Serve the Lord with gladness; come before him with joyful songs."
+  },
+  {
+    verse: "Colossians 3:23",
+    text: "Whatever you do, work at it with all your heart."
+  }
+];
+
+function getDailyScripture() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  const dayNumber = Math.floor((now - start) / 86400000);
+  return DAILY_SCRIPTURES[dayNumber % DAILY_SCRIPTURES.length];
+}
+
+function WelcomeScreen({ onGetStarted, onSignIn }) {
+  const scripture = getDailyScripture();
+
+  return (
+    <main className="welcome-screen">
+      <div className="welcome-orbit welcome-orbit-one" />
+      <div className="welcome-orbit welcome-orbit-two" />
+
+      <div className="welcome-brand-wrap">
+        <Brand />
+        <span className="welcome-kicker">
+          ONE TEAM · ONE PURPOSE
+        </span>
+      </div>
+
+      <section className="welcome-copy">
+        <div className="welcome-emblem">
+          <span />
+          <span />
+          <span />
+        </div>
+
+        <p className="eyebrow">WELCOME TO EQUIPO</p>
+
+        <h1>
+          Serve together.
+          <br />
+          <span>Make it meaningful.</span>
+        </h1>
+
+        <p className="welcome-description">
+          A place for your team to plan, serve, and make every moment count.
+        </p>
+
+        <div className="daily-scripture">
+          <div className="scripture-label">
+            TODAY'S SCRIPTURE
+          </div>
+
+          <p>“{scripture.text}”</p>
+          <span>{scripture.verse}</span>
+        </div>
+
+        <button
+          className="welcome-cta"
+          type="button"
+          onClick={onGetStarted}
+        >
+          Get Started
+          <ChevronRight size={19} />
+        </button>
+
+        <button
+          className="welcome-signin"
+          type="button"
+          onClick={onSignIn}
+        >
+          Already part of Equipo?
+          <strong>Sign in</strong>
+        </button>
+      </section>
+
+      <div className="welcome-footer">
+        PAG KOTIDO CITY CHURCH
+      </div>
+    </main>
+  );
+}
+
 function App() {
   const [tab, setTab] = useState("Home");
   const [session, setSession] = useState(null);
@@ -17,7 +124,9 @@ function App() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
-  const [authMode, setAuthMode] = useState("signin");
+  const [authMode, setAuthMode] = useState("signup");
+  const [showWelcome, setShowWelcome] = useState(true);
+
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [sectionId, setSectionId] = useState("");
@@ -263,6 +372,21 @@ function App() {
     return <div className="loading">Loading Equipo...</div>;
   }
 
+  if (!session && showWelcome) {
+    return (
+      <WelcomeScreen
+        onGetStarted={() => {
+          setAuthMode("signup");
+          setShowWelcome(false);
+        }}
+        onSignIn={() => {
+          setAuthMode("signin");
+          setShowWelcome(false);
+        }}
+      />
+    );
+  }
+
   if (!session) {
     return (
       <main className="auth-screen">
@@ -365,6 +489,7 @@ function App() {
             />
 
             {error && <p className="error">{error}</p>}
+
             {success && (
               <p className="success-message">{success}</p>
             )}
@@ -417,11 +542,14 @@ function App() {
       <main className="auth-screen">
         <div className="auth-card">
           <Brand />
+
           <h1>Account pending</h1>
+
           <p className="muted">
             Your account is not yet approved for team access.
             Please contact your team administrator.
           </p>
+
           <button className="secondary-button" onClick={signOut}>
             Sign out
           </button>
@@ -434,6 +562,7 @@ function App() {
     <div className="app-shell">
       <header className="topbar">
         <Brand />
+
         <button className="icon-button" aria-label="Notifications">
           <Bell size={19} />
         </button>
@@ -444,9 +573,11 @@ function App() {
           <>
             <section className="welcome">
               <p className="eyebrow">PAG KOTIDO CITY CHURCH</p>
+
               <h1>
                 Good day, {profile.full_name?.split(" ")[0] || "there"}.
               </h1>
+
               <p className="muted">
                 Let's make every moment count.
               </p>
@@ -454,14 +585,18 @@ function App() {
 
             <section className="hero-card">
               <div className="hero-glow" />
+
               <div className="hero-top">
                 <span className="eyebrow">YOUR NEXT SERVICE</span>
                 <span className="live-dot">UPCOMING</span>
               </div>
+
               <h2>Your next assignment<br />starts here.</h2>
+
               <p className="muted">
                 Your upcoming service details will appear here.
               </p>
+
               <button
                 className="hero-footer"
                 onClick={() => setTab("Schedule")}
@@ -469,6 +604,7 @@ function App() {
                 <span>
                   <CalendarDays size={16} /> Schedule
                 </span>
+
                 <ChevronRight size={18} />
               </button>
             </section>
@@ -478,6 +614,7 @@ function App() {
                 <p className="eyebrow">YOUR WORKSPACE</p>
                 <h2>This week</h2>
               </div>
+
               <span className="muted small">
                 {tasks.length} tasks
               </span>
@@ -495,14 +632,17 @@ function App() {
                       size={21}
                       className={task.completed_at ? "done" : ""}
                     />
+
                     <span className={task.completed_at ? "task-done" : ""}>
                       {task.title}
+
                       <small>
                         {task.due_at
                           ? new Date(task.due_at).toLocaleDateString()
                           : "No due date"}
                       </small>
                     </span>
+
                     <ChevronRight size={17} />
                   </button>
                 ))
@@ -518,12 +658,14 @@ function App() {
               <div className="quick-icon">
                 <Sparkles size={20} />
               </div>
+
               <div>
                 <strong>Stay connected</strong>
                 <p className="muted small">
                   Keep your schedule and team updates close.
                 </p>
               </div>
+
               <ChevronRight size={18} />
             </section>
           </>
@@ -534,6 +676,7 @@ function App() {
             <section className="welcome">
               <p className="eyebrow">PLAN AHEAD</p>
               <h1>Your schedule</h1>
+
               <p className="muted">
                 Your upcoming services and assignments.
               </p>
@@ -541,6 +684,7 @@ function App() {
 
             <div className="section-heading">
               <h2>Upcoming assignments</h2>
+
               <span className="muted small">
                 {scheduleSlots.length} scheduled
               </span>
@@ -551,13 +695,16 @@ function App() {
                 {scheduleSlots.map(slot => (
                   <article className="task-row" key={slot.id}>
                     <CalendarDays size={22} />
+
                     <span>
                       {slot.role || "Service assignment"}
+
                       <small>
                         {new Date(slot.starts_at).toLocaleString()}
                         {slot.venue ? ` · ${slot.venue}` : ""}
                       </small>
                     </span>
+
                     <Clock3 size={18} />
                   </article>
                 ))}
@@ -576,6 +723,7 @@ function App() {
             <section className="welcome">
               <p className="eyebrow">PEOPLE & PURPOSE</p>
               <h1>Your team</h1>
+
               <p className="muted">
                 The people you serve alongside.
               </p>
@@ -583,6 +731,7 @@ function App() {
 
             <div className="section-heading">
               <h2>Team directory</h2>
+
               <span className="muted small">
                 {teamMembers.length} members
               </span>
@@ -590,136 +739,4 @@ function App() {
 
             {teamMembers.length ? (
               <section className="task-list">
-                {teamMembers.map(member => (
-                  <article className="task-row" key={member.id}>
-                    <Users size={21} />
-                    <span>
-                      {member.full_name}
-                      <small>
-                        {member.app_role === "admin"
-                          ? "Administrator"
-                          : member.app_role === "leader"
-                            ? "Team leader"
-                            : "Team member"}
-                      </small>
-                    </span>
-                    <ChevronRight size={17} />
-                  </article>
-                ))}
-              </section>
-            ) : (
-              <EmptyContent
-                icon={Users}
-                text="No team members are available yet."
-              />
-            )}
-          </>
-        )}
-
-        {tab === "Library" && (
-          <>
-            <section className="welcome">
-              <p className="eyebrow">YOUR RESOURCES</p>
-              <h1>Media library</h1>
-              <p className="muted">
-                Files and resources for your next service.
-              </p>
-            </section>
-
-            <div className="library-search">
-              <Search size={19} />
-              <input
-                type="search"
-                placeholder="Search files, types or tags..."
-                value={librarySearch}
-                onChange={event => setLibrarySearch(event.target.value)}
-              />
-            </div>
-
-            <div className="section-heading">
-              <h2>Recent assets</h2>
-              <span className="muted small">
-                {filteredAssets.length} files
-              </span>
-            </div>
-
-            {filteredAssets.length ? (
-              <section className="task-list">
-                {filteredAssets.map(asset => (
-                  <article className="task-row" key={asset.id}>
-                    <FileText size={21} />
-                    <span>
-                      {asset.name}
-                      <small>
-                        {asset.type || "Media file"}
-                        {asset.size_bytes
-                          ? ` · ${(asset.size_bytes / 1048576).toFixed(1)} MB`
-                          : ""}
-                      </small>
-                    </span>
-                    <ChevronRight size={17} />
-                  </article>
-                ))}
-              </section>
-            ) : (
-              <EmptyContent
-                icon={FileText}
-                text={librarySearch
-                  ? "No assets match your search."
-                  : "No library assets are available yet."}
-              />
-            )}
-          </>
-        )}
-      </main>
-
-      <nav className="bottom-nav">
-        {[
-          { name: "Home", icon: Home },
-          { name: "Schedule", icon: CalendarDays },
-          { name: "Team", icon: Users },
-          { name: "Library", icon: Library }
-        
-].map(({ name, icon: Icon }) => (
-          <button
-            key={name}
-            type="button"
-            className={`nav-item ${tab === name ? "active" : ""}`}
-            onClick={() => setTab(name)}
-          >
-            <Icon size={21} />
-            <span>{name}</span>
-          </button>
-        ))}
-      </nav>
-    </div>
-  );
-}
-
-function Brand() {
-  return (
-    <div className="brand">
-      <div className="brand-mark">
-        <span />
-        <span />
-        <span />
-      </div>
-      <span>Equipo</span>
-    </div>
-  );
-}
-
-function EmptyContent({ icon: Icon, text }) {
-  return (
-    <div className="empty-state">
-      <Icon size={25} />
-      <p>{text}</p>
-    </div>
-  );
-}
-
-createRoot(document.getElementById("root")).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+            
