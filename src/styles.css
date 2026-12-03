@@ -999,3 +999,92 @@ select:focus-visible {
 .admin-state-card{min-height:180px;padding:25px 19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px dashed rgba(255,255,255,.13);border-radius:18px;background:rgba(255,255,255,.018);text-align:center}.admin-state-card>strong{color:#F1F3EE;font-size:14px}.admin-state-card>p{max-width:260px;margin:0;color:#929C92;font-size:11px;line-height:1.55}.admin-empty-icon{width:43px;height:43px;margin-bottom:3px;display:grid;place-items:center;border:1px solid rgba(120,200,140,.2);border-radius:14px;color:#A8D4B1;background:rgba(100,190,130,.08)}.admin-empty-refresh{margin-top:8px;padding:8px 11px;display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,192,38,.2);border-radius:9px;color:#EBC66F;background:rgba(255,192,38,.06);font-size:10px;font-weight:800}.admin-loader{width:25px;height:25px;border:2px solid rgba(255,192,38,.18);border-top-color:#FFC026;border-radius:50%;animation:admin-rotate .8s linear infinite}
 @media(min-width:600px){.admin-panel{gap:31px}.admin-hero{padding:25px 25px 19px}.admin-hero-copy{padding:28px 0 25px}.admin-application{border-radius:21px}}
 @media(max-width:390px){.admin-panel{gap:23px}.admin-hero{padding:17px 15px 14px}.admin-stats{gap:8px}.admin-stat{min-height:119px;padding:12px 11px}.admin-stat-indicator{font-size:7px}.admin-section-heading{align-items:flex-start}.admin-count-pill{margin-top:19px}.admin-application-header{padding:12px}.admin-applicant,.admin-placement,.admin-review-form{padding-right:13px;padding-left:13px}.admin-actions{grid-template-columns:1fr 1fr}.admin-corrections{grid-column:1/-1;grid-row:2}}
+/* EQUIPO — minimal polish layer
+   Append this file's contents to the END of src/styles.css.
+   Keeps Equipo's charcoal/green-black + gold gradient + restrained blue identity. */
+:root {
+  --surface: #171B18;
+  --surface-raised: #1D241F;
+  --border: rgba(255,255,255,.065);
+  --gold-soft: linear-gradient(120deg, rgba(251,255,40,.075), rgba(255,192,38,.035));
+}
+body {
+  background:
+    radial-gradient(ellipse at 50% -18%, rgba(255,192,38,.055), transparent 44%),
+    #101312;
+}
+.app-shell { max-width: 720px; }
+.topbar {
+  height: 66px;
+  padding-inline: 20px;
+  border-bottom-color: rgba(255,255,255,.055);
+  background: rgba(16,19,18,.92);
+}
+.brand { gap: 9px; font-size: 23px; letter-spacing: -1px; }
+.icon-button {
+  width: 40px; height: 40px; border-radius: 12px;
+  border-color: rgba(255,255,255,.065);
+  background: rgba(255,255,255,.025);
+}
+.content { padding: 27px 19px 22px; }
+.welcome { margin-bottom: 21px; }
+.welcome h1 { font-size: clamp(26px,6vw,33px); letter-spacing: -1.1px; }
+.welcome .muted { margin-top: 5px; font-size: 12px; }
+.hero-card {
+  min-height: 205px; padding: 21px;
+  border-radius: 21px;
+  border-color: rgba(255,192,38,.15);
+  background:
+    radial-gradient(circle at 92% 4%, rgba(255,192,38,.12), transparent 37%),
+    linear-gradient(145deg,#222720 0%,#1A201B 70%,#171C18 100%);
+  box-shadow: 0 12px 30px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.035);
+}
+.hero-card h2 { margin-top: 23px; font-size: 25px; letter-spacing: -.65px; }
+.hero-card .muted { font-size: 11px; }
+.hero-footer { margin-top: 15px; padding-top: 13px; font-size: 11px; }
+.section-heading { margin: 27px 0 13px; }
+.section-heading h2 { font-size: 19px; letter-spacing: -.45px; }
+.section-heading .eyebrow { font-size: 9px; letter-spacing: 1.65px; }
+.task-list { gap: 8px; }
+.task-row {
+  min-height: 62px; padding: 12px 13px; gap: 11px;
+  border-radius: 14px;
+  border-color: rgba(255,255,255,.055);
+  background: linear-gradient(120deg,#1D231F,#171C18);
+}
+.task-row > span { font-size: 12px; }
+.task-row small { margin-top: 3px; font-size: 10px; }
+.quick-card {
+  padding: 14px; margin-top: 18px; gap: 11px;
+  border-color: rgba(255,192,38,.09); border-radius: 15px;
+  background: linear-gradient(120deg,rgba(255,192,38,.035),transparent 65%),#181E19;
+}
+.quick-icon { width: 38px; height: 38px; border-radius: 11px; }
+.quick-card strong { font-size: 12px; }
+.quick-card p { font-size: 11px; }
+.bottom-nav {
+  min-height: 70px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  border-top-color: rgba(255,255,255,.06);
+  background: rgba(16,20,17,.96);
+}
+.nav-item { gap: 4px; font-size: 9px; font-weight: 600; }
+.nav-item.active { color: #FFC026; }
+.auth-card {
+  border-color: rgba(255,255,255,.065); border-radius: 21px;
+  background: radial-gradient(ellipse at 100% 0%,rgba(255,192,38,.045),transparent 45%),linear-gradient(145deg,#1D241F,#151A16 75%);
+  box-shadow: 0 20px 60px rgba(0,0,0,.28);
+}
+.auth-card input, .auth-card select { border-color: rgba(255,255,255,.075); border-radius: 11px; }
+.primary-button { box-shadow: 0 7px 18px rgba(255,192,38,.09); }
+/* Admin page shares the same restrained surfaces; retain all existing review styles/behavior. */
+.admin-hero { box-shadow: 0 13px 30px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.04); }
+.admin-application { box-shadow: 0 9px 22px rgba(0,0,0,.10); }
+@media (min-width:600px) {
+  .content { padding: 36px 30px 24px; }
+  .topbar { padding-inline: 30px; }
+}
+@media (max-width:380px) {
+  .content { padding-right: 16px; padding-left: 16px; }
+  .hero-card { padding: 18px; }
+}
+
