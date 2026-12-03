@@ -672,7 +672,7 @@ function App() {
     );
   }
 
-  return (
+    return (
     <div className="app-shell">
       <header className="topbar">
         <Brand />
@@ -680,133 +680,142 @@ function App() {
           <LogOut size={19} />
         </button>
       </header>
-  <main className="content">
+
+      <main className="content">
         {tab === "Home" && (
-          <>
-            <section className="welcome">
+          <div className="minimal-page">
+            <section className="minimal-greeting">
               <p className="eyebrow">PAG KOTIDO CITY CHURCH</p>
-              <h1>Good day, {profile.full_name?.split(" ")[0] || "there"}.</h1>
-              <p className="muted">Let's make every moment count.</p>
+              <h1>Hello, {profile.full_name?.split(" ")[0] || "there"}.</h1>
             </section>
 
-            <section className="hero-card">
-              <div className="hero-glow" />
-              <div className="hero-top">
-                <span className="eyebrow">YOUR NEXT SERVICE</span>
-                <span className="live-dot">UPCOMING</span>
+            <section className="minimal-hero">
+              <div className="minimal-hero-top">
+                <span className="eyebrow">NEXT SERVICE</span>
+                <span className="minimal-status">UPCOMING</span>
               </div>
-              <h2>Your next assignment<br />starts here.</h2>
-              <p className="muted">Your upcoming service details will appear here.</p>
-              <button className="hero-footer" onClick={() => setTab("Schedule")}>
-                <span><CalendarDays size={16} /> Schedule</span>
-                <ChevronRight size={18} />
+              <h2>Ready to serve.</h2>
+              <p>Your next assignment starts here.</p>
+              <button onClick={() => setTab("Schedule")}>
+                View schedule <ChevronRight size={17} />
               </button>
             </section>
 
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">YOUR WORKSPACE</p>
-                <h2>This week</h2>
+            <section className="minimal-section">
+              <div className="minimal-section-heading">
+                <h2>My tasks</h2>
+                <span>{tasks.length}</span>
               </div>
-              <span className="muted small">{tasks.length} tasks</span>
-            </div>
 
-            <section className="task-list">
-              {tasks.length ? tasks.map(task => (
-                <button className="task-row" key={task.id} onClick={() => toggleTask(task)}>
-                  <CheckCircle2 size={21} className={task.completed_at ? "done" : ""} />
-                  <span className={task.completed_at ? "task-done" : ""}>
-                    {task.title}
-                    <small>{task.due_at ? new Date(task.due_at).toLocaleDateString() : "No due date"}</small>
-                  </span>
- <ChevronRight size={17} />
-                </button>
-              )) : (
-                <EmptyContent icon={CheckCircle2} text="No tasks to show yet. Your assigned tasks will appear here." />
-              )}
+              <div className="task-list">
+                {tasks.length ? tasks.map(task => (
+                  <button className="task-row" key={task.id} onClick={() => toggleTask(task)}>
+                    <CheckCircle2 size={20} className={task.completed_at ? "done" : ""} />
+                    <span className={task.completed_at ? "task-done" : ""}>
+                      {task.title}
+                      <small>
+                        {task.due_at
+                          ? new Date(task.due_at).toLocaleDateString()
+                          : "No due date"}
+                      </small>
+                    </span>
+                    <ChevronRight size={17} />
+                  </button>
+                )) : (
+                  <EmptyContent icon={CheckCircle2} text="No tasks yet." />
+                )}
+              </div>
             </section>
 
-            <section className="quick-card">
-              <div className="quick-icon"><Sparkles size={20} /></div>
-              <div>
-                <strong>Stay connected</strong>
-                <p className="muted small">Keep your schedule and team updates close.</p>
-              </div>
+            <button className="minimal-quick-link" onClick={() => setTab("Team")}>
+              <span className="minimal-quick-icon"><Users size={19} /></span>
+              <span>My team</span>
               <ChevronRight size={18} />
-            </section>
-          </>
+            </button>
+          </div>
         )}
 
         {tab === "Schedule" && (
-          <>
-            <section className="welcome">
+          <div className="minimal-page">
+            <section className="minimal-greeting">
               <p className="eyebrow">PLAN AHEAD</p>
-              <h1>Your schedule</h1>
-              <p className="muted">Your upcoming services and assignments.</p>
+              <h1>Schedule</h1>
             </section>
-            <div className="section-heading">
-              <h2>Upcoming assignments</h2>
-              <span className="muted small">{scheduleSlots.length} scheduled</span>
-            </div>
-            {scheduleSlots.length ? (
-              <section className="task-list">
-                {scheduleSlots.map(slot => (
-                  <article className="task-row" key={slot.id}>
-                    <CalendarDays size={22} />
-                    <span>
-                      {slot.role || "Service assignment"}
-</span>
-                    <Clock3 size={18} />
-                  </article>
-                ))}
-              </section>
-            ) : (
-              <EmptyContent icon={CalendarDays} text="No upcoming assignments are available yet." />
-            )}
-          </>
+
+            <section className="minimal-section">
+              <div className="minimal-section-heading">
+                <h2>Upcoming</h2>
+                <span>{scheduleSlots.length}</span>
+              </div>
+
+              {scheduleSlots.length ? (
+                <div className="task-list">
+                  {scheduleSlots.map(slot => (
+                    <article className="task-row" key={slot.id}>
+                      <CalendarDays size={20} />
+                      <span>
+                        {slot.role || "Service assignment"}
+                        <small>
+                          {slot.starts_at
+                            ? new Date(slot.starts_at).toLocaleString([], {
+                                dateStyle: "medium",
+                                timeStyle: "short"
+                              })
+                            : "Date to be confirmed"}
+                        </small>
+                      </span>
+                      <Clock3 size={17} />
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <EmptyContent icon={CalendarDays} text="No upcoming assignments." />
+              )}
+            </section>
+          </div>
         )}
 
         {tab === "Team" && (
-          <>
-            <section className="welcome">
+          <div className="minimal-page">
+            <section className="minimal-greeting">
               <p className="eyebrow">PEOPLE & PURPOSE</p>
-              <h1>Your team</h1>
-              <p className="muted">The people you serve alongside.</p>
+              <h1>Team</h1>
             </section>
-            <div className="section-heading">
-              <h2>Team directory</h2>
-              <span className="muted small">{teamMembers.length} members</span>
-            </div>
-            {teamMembers.length ? (
-              <section className="task-list">
-                {teamMembers.map(member => (
-                  <article className="task-row" key={member.id}>
-                    <Users size={21} />
-                    <span>
-                      {member.full_name}
-                      <small>
-                        {member.app_role === "admin" ? "Administrator"
-                          : member.app_role === "leader" ? "Team leader" : "Team member"}
-                      </small>
-                    </span>
-                  </article>
-                ))}
-              </section>
-            ) : (
-              <EmptyContent icon={Users} text="Your team directory will appear here when members are available." />
-)}
-          </>
+
+            <section className="minimal-section">
+              <div className="minimal-section-heading">
+                <h2>Members</h2>
+                <span>{teamMembers.length}</span>
+              </div>
+
+              {teamMembers.length ? (
+                <div className="task-list">
+                  {teamMembers.map(member => (
+                    <article className="task-row" key={member.id}>
+                      <Users size={20} />
+                      <span>
+                        {member.full_name}
+                        <small>
+                          {member.app_role === "admin" ? "Administrator"
+                            : member.app_role === "leader" ? "Team leader"
+                            : "Team member"}
+                        </small>
+                      </span>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <EmptyContent icon={Users} text="No team members to display." />
+              )}
+            </section>
+          </div>
         )}
-{tab === "Admin" && profile.role === "admin" && (
-  <AdminDashboard session={session} />
-)}
 
         {tab === "Library" && (
-          <>
-            <section className="welcome">
+          <div className="minimal-page">
+            <section className="minimal-greeting">
               <p className="eyebrow">TEAM RESOURCES</p>
-              <h1>Your library</h1>
-              <p className="muted">Find the files and resources shared with your team.</p>
+              <h1>Library</h1>
             </section>
 
             <div className="library-search">
@@ -815,41 +824,47 @@ function App() {
                 type="search"
                 value={librarySearch}
                 onChange={e => setLibrarySearch(e.target.value)}
-                placeholder="Search files and resources"
+                placeholder="Search resources"
                 aria-label="Search library"
               />
             </div>
 
-            <div className="section-heading">
-              <h2>Shared resources</h2>
-              <span className="muted small">{filteredAssets.length} files</span>
-            </div>
+            <section className="minimal-section">
+              <div className="minimal-section-heading">
+                <h2>Shared files</h2>
+                <span>{filteredAssets.length}</span>
+              </div>
 
-            {filteredAssets.length ? (
-              <section className="task-list">
-                {filteredAssets.map(asset => (
-                  <article className="task-row" key={asset.id}>
-                    <FileText size={21} />
-                    <span>
-                      {asset.name}
-                      <small>
-                        {asset.type || "Shared file"}
-                        {asset.size_bytes
-? ` · ${(asset.size_bytes / 1024 / 1024).toFixed(1)} MB`
-                          : ""}
-                      </small>
-                    </span>
-                    <ChevronRight size={17} />
-                  </article>
-                ))}
-              </section>
-            ) : (
-              <EmptyContent
-                icon={Library}
-                text={librarySearch ? "No resources match your search." : "Shared team resources will appear here."}
-              />
-            )}
-          </>
+              {filteredAssets.length ? (
+                <div className="task-list">
+                  {filteredAssets.map(asset => (
+                    <article className="task-row" key={asset.id}>
+                      <FileText size={20} />
+                      <span>
+                        {asset.name}
+                        <small>
+                          {asset.type || "Shared file"}
+                          {asset.size_bytes
+                            ? ` · ${(asset.size_bytes / 1024 / 1024).toFixed(1)} MB`
+                            : ""}
+                        </small>
+                      </span>
+                      <ChevronRight size={17} />
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <EmptyContent
+                  icon={Library}
+                  text={librarySearch ? "No matching resources." : "No shared files yet."}
+                />
+              )}
+            </section>
+          </div>
+        )}
+
+        {tab === "Admin" && profile.role === "admin" && (
+          <AdminDashboard session={session} />
         )}
       </main>
 
@@ -858,8 +873,8 @@ function App() {
           { name: "Home", icon: Home },
           { name: "Schedule", icon: CalendarDays },
           { name: "Team", icon: Users },
-{ name: "Library", icon: Library },
-...(profile.role === "admin" ? [{ name: "Admin", icon: ShieldCheck }] : [])
+          { name: "Library", icon: Library },
+          ...(profile.role === "admin" ? [{ name: "Admin", icon: ShieldCheck }] : [])
         ].map(item => {
           const Icon = item.icon;
           return (
@@ -876,9 +891,8 @@ function App() {
         })}
       </nav>
     </div>
-);
+  );
 }
-
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <App />
