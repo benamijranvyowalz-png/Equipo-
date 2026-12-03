@@ -1088,3 +1088,192 @@ body {
   .hero-card { padding: 18px; }
 }
 
+/* EQUIPO — minimal screen redesign */
+.minimal-page {
+  display: grid;
+  gap: 25px;
+  animation: minimal-enter .35s ease both;
+}
+@keyframes minimal-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.minimal-greeting {
+  padding: 5px 2px 0;
+}
+.minimal-greeting .eyebrow {
+  margin-bottom: 8px;
+  font-size: 9px;
+  letter-spacing: 1.8px;
+}
+.minimal-greeting h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(30px, 7vw, 38px);
+  line-height: 1.08;
+  letter-spacing: -1.5px;
+  font-weight: 800;
+}
+.minimal-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 21px 20px 17px;
+  border: 1px solid rgba(255,192,38,.2);
+  border-radius: 21px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255,192,38,.16), transparent 43%),
+    radial-gradient(circle at 0% 100%, rgba(76,173,255,.055), transparent 48%),
+    linear-gradient(145deg,#24271D,#1A211C 75%);
+  box-shadow: 0 14px 35px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.045);
+}
+.minimal-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.minimal-hero-top .eyebrow {
+  margin: 0;
+  font-size: 9px;
+}
+.minimal-status {
+  padding: 6px 9px;
+  border: 1px solid rgba(255,192,38,.2);
+  border-radius: 20px;
+  color: #EBC66F;
+  background: rgba(255,192,38,.075);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.minimal-hero h2 {
+  margin: 27px 0 5px;
+  color: #fff;
+  font-size: 27px;
+  line-height: 1.1;
+  letter-spacing: -.8px;
+  font-weight: 800;
+}
+.minimal-hero p {
+  margin: 0;
+  color: #A5ADA4;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.minimal-hero > button {
+  width: 100%;
+  margin-top: 22px;
+  padding: 13px 0 1px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  border-top: 1px solid rgba(255,255,255,.1);
+  color: #EAC15F;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 800;
+}
+.minimal-section {
+  display: grid;
+  gap: 13px;
+}
+.minimal-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.minimal-section-heading h2 {
+  margin: 0;
+  color: #F3F5F0;
+  font-size: 19px;
+  line-height: 1.2;
+  letter-spacing: -.5px;
+  font-weight: 800;
+}
+.minimal-section-heading > span {
+  min-width: 25px;
+  height: 25px;
+  padding: 0 7px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,192,38,.17);
+  border-radius: 9px;
+  color: #E9C366;
+  background: rgba(255,192,38,.065);
+  font-size: 10px;
+  font-weight: 800;
+}
+.minimal-quick-link {
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 13px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid rgba(255,255,255,.065);
+  border-radius: 15px;
+  color: #F1F3EE;
+  background: linear-gradient(120deg,#1D241F,#171D19);
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+}
+.minimal-quick-link > span:nth-child(2) { flex: 1; }
+.minimal-quick-link > svg { color: #89938A; }
+.minimal-quick-icon {
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(76,173,255,.17);
+  border-radius: 11px;
+  color: #75BFFF;
+  background: rgba(76,173,255,.075);
+}
+.minimal-page .task-list { gap: 8px; }
+.minimal-page .task-row {
+  min-height: 61px;
+  padding: 12px 13px;
+  border-color: rgba(255,255,255,.055);
+  border-radius: 14px;
+  background: linear-gradient(120deg,#1D241F,#171D19);
+}
+.minimal-page .empty-state {
+  min-height: 105px;
+  padding: 20px 16px;
+  border-color: rgba(255,255,255,.1);
+  border-radius: 15px;
+}
+.minimal-page .empty-state svg { color: #D8B65F; }
+.library-search {
+  min-height: 49px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgba(255,255,255,.075);
+  border-radius: 13px;
+  color: #A9B1A8;
+  background: #181F1A;
+}
+.library-search:focus-within {
+  border-color: rgba(255,192,38,.4);
+  box-shadow: 0 0 0 3px rgba(255,192,38,.045);
+}
+.library-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: #F5F6F2;
+  background: transparent;
+  font-size: 12px;
+}
+.library-search input::placeholder { color: #788278; }
+@media (min-width:600px) {
+  .minimal-page { gap: 29px; }
+  .minimal-hero { padding: 25px 24px 19px; }
+}
+
