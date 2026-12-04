@@ -3,10 +3,12 @@ import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Home, CalendarDays, Users, Library, ChevronRight,
-    CheckCircle2, Clock3, Sparkles, FileText, Search, LogOut, ShieldCheck
+CheckCircle2, Clock3, Sparkles, FileText, Search, LogOut, ShieldCheck,
+ClipboardList
 } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import AdminDashboard from "./AdminDashboard";
+import ServicePlans from "./ServicePlans";
 import "./styles.css";
 
 const DAILY_SCRIPTURES = [
@@ -682,6 +684,7 @@ function App() {
       </header>
 
       <main className="content">
+        {tab === "Service" && <ServicePlans profile={profile} />}
         {tab === "Home" && (
           <div className="minimal-page">
             <section className="minimal-greeting">
@@ -872,6 +875,7 @@ function App() {
         {[
           { name: "Home", icon: Home },
           { name: "Schedule", icon: CalendarDays },
+      { name: "Service", icon: ClipboardList },
           { name: "Team", icon: Users },
           { name: "Library", icon: Library },
           ...(profile.role === "admin" ? [{ name: "Admin", icon: ShieldCheck }] : [])
