@@ -281,3 +281,94 @@ const [planForm, setPlanForm] = useState({
           })}
         </div>
       )}
+      
+      {showCreate && (
+        <div className="service-modal-backdrop" onClick={() => setShowCreate(false)}>
+          <form className="service-modal" onSubmit={createPlan} onClick={e => e.stopPropagation()}>
+            <div className="service-modal-heading">
+              <div>
+                <span>NEW RUN SHEET</span>
+                <h2>Create service plan</h2>
+              </div>
+              <button type="button" onClick={() => setShowCreate(false)}><X size={18} /></button>
+            </div>
+
+            <label>Service title
+              <input value={planForm.title} onChange={e => updatePlanForm("title", e.target.value)} required />
+            </label>
+            <label>Theme
+              <input value={planForm.theme} onChange={e => updatePlanForm("theme", e.target.value)} placeholder="Service theme" />
+            </label>
+            <label>Service date
+              <input type="date" value={planForm.date} onChange={e => updatePlanForm("date", e.target.value)} required />
+            </label>
+            <div className="service-form-row">
+              <label>Start time
+                <input type="time" value={planForm.start} onChange={e => updatePlanForm("start", e.target.value)} required />
+              </label>
+              <label>End time
+                <input type="time" value={planForm.end} onChange={e => updatePlanForm("end", e.target.value)} required />
+              </label>
+            </div>
+            <label>Venue
+              <input value={planForm.venue} onChange={e => updatePlanForm("venue", e.target.value)} />
+            </label>
+            <label>Notes
+              <textarea rows="3" value={planForm.notes} onChange={e => updatePlanForm("notes", e.target.value)} />
+            </label>
+            <button className="service-submit-button" type="submit" disabled={saving}>
+              {saving ? "Creating…" : "Create service plan"}
+            </button>
+          </form>
+        </div>
+      )}
+
+      {showItem && (
+        <div className="service-modal-backdrop" onClick={() => setShowItem(null)}>
+          <form className="service-modal" onSubmit={addItem} onClick={e => e.stopPropagation()}>
+            <div className="service-modal-heading">
+              <div>
+                <span>RUN SHEET</span>
+                <h2>Add programme item</h2>
+              </div>
+              <button type="button" onClick={() => setShowItem(null)}><X size={18} /></button>
+            </div>
+
+            <label>Item title
+              <input value={itemForm.title} onChange={e => updateItemForm("title", e.target.value)} required />
+            </label>
+            <div className="service-form-row">
+              <label>Category
+                <select value={itemForm.category} onChange={e => updateItemForm("category", e.target.value)}>
+                  {CATEGORIES.map(category => <option key={category} value={category}>{category}</option>)}
+                </select>
+              </label>
+              <label>Duration (minutes)
+                <input type="number" min="1" value={itemForm.duration} onChange={e => updateItemForm("duration", e.target.value)} required />
+              </label>
+            </div>
+            <label>Assigned section
+              <select value={itemForm.section} onChange={e => updateItemForm("section", e.target.value)}>
+                <option value="">No section assigned</option>
+                {sections.map(section => <option key={section.id} value={section.id}>{section.name}</option>)}
+              </select>
+            </label>
+            <label>Assigned member
+              <select value={itemForm.owner} onChange={e => updateItemForm("owner", e.target.value)}>
+                <option value="">No member assigned</option>
+                {members.map(member => <option key={member.id} value={member.id}>{member.full_name}</option>)}
+              </select>
+            </label>
+            <label>Notes
+              <textarea rows="3" value={itemForm.notes} onChange={e => updateItemForm("notes", e.target.value)} />
+            </label>
+            <button className="service-submit-button" type="submit" disabled={saving}>
+              {saving ? "Adding…" : "Add programme item"}
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
+
