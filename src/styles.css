@@ -1276,4 +1276,68 @@ body {
   .minimal-page { gap: 29px; }
   .minimal-hero { padding: 25px 24px 19px; }
 }
+.service-plans-page{gap:21px}
+.service-intro{margin:8px 0 0;color:#9AA49A;font-size:12px}
+.service-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.service-summary>div{padding:13px 10px;border:1px solid rgba(255,255,255,.06);border-radius:13px;background:linear-gradient(145deg,#202720,#171D19);display:grid;gap:4px}
+.service-summary strong{color:#F4C75D;font-size:21px;letter-spacing:-.6px}
+.service-summary span{color:#98A197;font-size:9px}
+.service-list-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.service-list-heading h2{margin:0;color:#F3F5F0;font-size:19px;letter-spacing:-.4px}
+.service-heading-actions{display:flex;align-items:center;gap:7px}
+.service-icon-button,.service-add-button,.service-outline-button{min-height:36px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid rgba(255,255,255,.09);border-radius:10px;color:#E8C66F;background:#1D241F;font-size:10px;font-weight:800}
+.service-add-button,.service-submit-button{border:0;color:#191B12;background:linear-gradient(110deg,#FBFF28,#FFC026,#D99A24)}
+.service-plan-list{display:grid;gap:10px}
+.service-plan-card{overflow:hidden;border:1px solid rgba(255,255,255,.07);border-radius:16px;background:linear-gradient(145deg,#1F2620,#171D19)}
+.service-plan-card.is-open{border-color:rgba(255,192,38,.2)}
+.service-plan-head{width:100%;padding:15px;display:grid;grid-template-columns:1fr auto;gap:7px 10px;border:0;color:inherit;background:transparent;text-align:left}
+.service-plan-date{display:flex;align-items:center;gap:6px;color:#AAB3A8;font-size:10px}
+.service-plan-date svg{color:#DDB85D}
+.service-plan-status{padding:5px 8px;border-radius:7px;font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.7px}
+.status-draft{color:#C6C9C0;background:rgba(255,255,255,.07)}
+.status-ready{color:#EBC66F;background:rgba(255,192,38,.09)}
+.status-complete{color:#A8DAB4;background:rgba(90,190,120,.1)}
+.service-plan-head>strong,.service-plan-theme,.service-plan-meta{grid-column:1/-1}
+.service-plan-head>strong{margin-top:4px;color:#F5F6F2;font-size:17px;letter-spacing:-.4px}
+.service-plan-theme{color:#A1AAA0;font-size:11px}
+.service-plan-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px;color:#8F9A8F;font-size:9px}
+.service-plan-meta span{display:inline-flex;align-items:center;gap:4px}
+.service-plan-meta svg{color:#C8A84F}
+.service-plan-head>svg{grid-column:2;grid-row:3;align-self:center;color:#C9A74D}
+.service-run-sheet{padding:0 14px 14px;border-top:1px solid rgba(255,255,255,.06)}
+.service-plan-notes{margin:12px 0;padding:10px 11px;border-left:2px solid #DDB85D;color:#B7C0B5;background:rgba(255,255,255,.025);font-size:10px;line-height:1.5}
+.service-run-item{display:flex;align-items:flex-start;gap:10px;padding:12px 2px;border-bottom:1px solid rgba(255,255,255,.055)}
+.service-run-number{width:27px;height:27px;flex:0 0 27px;display:grid;place-items:center;border:1px solid rgba(255,192,38,.15);border-radius:8px;color:#DDB85D;font-size:9px;font-weight:800}
+.service-run-copy{min-width:0;flex:1;display:grid;gap:4px}
+.service-run-copy strong{color:#F0F2ED;font-size:11px}
+.service-run-copy>span,.service-run-copy small{color:#9AA49A;font-size:9px}
+.service-run-copy p{margin:2px 0 0;color:#B2BAB0;font-size:10px;line-height:1.45}
+.service-run-item.is-done .service-run-copy strong{text-decoration:line-through;color:#A4ADA3}
+.service-done-icon{color:#8DC99A;flex:0 0 17px}
+.service-remove-item{width:27px;height:27px;display:grid;place-items:center;border:0;border-radius:8px;color:#9C837F;background:rgba(255,255,255,.035)}
+.service-no-items,.service-empty{min-height:105px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#909A90;text-align:center;font-size:11px}
+.service-empty{padding:20px;border:1px dashed rgba(255,255,255,.1);border-radius:15px}
+.service-empty strong{color:#E9EDE7;font-size:13px}
+.service-empty span{max-width:250px}
+.service-spinner{width:22px;height:22px;border:2px solid rgba(255,192,38,.18);border-top-color:#FFC026;border-radius:50%;animation:service-spin .8s linear infinite}
+@keyframes service-spin{to{transform:rotate(360deg)}}
+.service-plan-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:12px}
+.service-plan-controls select{max-width:125px;min-height:36px;padding:0 9px;border:1px solid rgba(255,255,255,.09);border-radius:9px;color:#E8C66F;background:#1A211C;font-size:10px}
+.service-offline,.service-feedback{padding:10px 12px;border:1px solid rgba(255,192,38,.15);border-radius:10px;color:#E5C36F;background:rgba(255,192,38,.055);font-size:10px}
+.service-offline{display:flex;align-items:center;gap:7px}
+.service-error{color:#FFB6B6;border-color:rgba(255,100,100,.2);background:rgba(255,80,80,.06)}
+.service-modal-backdrop{position:fixed;z-index:100;inset:0;padding:18px;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.72);backdrop-filter:blur(7px)}
+.service-modal{width:min(100%,520px);max-height:88dvh;overflow:auto;padding:20px;border:1px solid rgba(255,192,38,.17);border-radius:20px 20px 14px 14px;background:#1A211C;box-shadow:0 25px 80px rgba(0,0,0,.45);display:grid;gap:12px}
+.service-modal-heading{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:3px}
+.service-modal-heading span{color:#DDB85D;font-size:8px;font-weight:800;letter-spacing:1.5px}
+.service-modal-heading h2{margin:5px 0 0;color:#F3F5F0;font-size:20px}
+.service-modal-heading button{width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.08);border-radius:9px;color:#B9C1B7;background:rgba(255,255,255,.03)}
+.service-modal label{display:grid;gap:6px;color:#B8C0B5;font-size:10px;font-weight:700}
+.service-modal input,.service-modal select,.service-modal textarea{width:100%;min-height:42px;padding:10px 11px;border:1px solid rgba(255,255,255,.09);border-radius:10px;outline:0;color:#F2F4EF;background:#111713;font:inherit;font-size:12px}
+.service-modal textarea{resize:vertical}
+.service-modal input:focus,.service-modal select:focus,.service-modal textarea:focus{border-color:rgba(255,192,38,.45)}
+.service-form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.service-submit-button{min-height:45px;margin-top:5px;border-radius:11px;font-size:11px;font-weight:900}
+.service-submit-button:disabled{opacity:.55}
+@media(min-width:600px){.service-modal-backdrop{align-items:center}.service-modal{border-radius:20px}}
 
