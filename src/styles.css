@@ -1355,3 +1355,41 @@ select option {
   color: #F2F4EF;
   background-color: #1A211C;
 }
+
+/* Schedule form — complete dark theme */
+.service-form input,
+.service-form select,
+.service-form textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 11px 12px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 10px;
+  outline: none;
+  color: #F2F4EF;
+  background: #1A211C;
+  color-scheme: dark;
+  font: inherit;
+  font-size: 12px;
+}
+
+.service-form input::placeholder,
+.service-form textarea::placeholder {
+  color: #7E897F;
+}
+
+.service-form input:focus,
+.service-form select:focus,
+.service-form textarea:focus {
+  border-color: rgba(255,192,38,.5);
+  box-shadow: 0 0 0 3px rgba(255,192,38,.06);
+}
+
+.service-form textarea {
+  resize: vertical;
+}
+
+.service-form select option {
+  color: #F2F4EF;
+  background: #1A211C;
+}
