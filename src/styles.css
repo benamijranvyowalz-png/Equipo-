@@ -1340,4 +1340,18 @@ body {
 .service-submit-button{min-height:45px;margin-top:5px;border-radius:11px;font-size:11px;font-weight:900}
 .service-submit-button:disabled{opacity:.55}
 @media(min-width:600px){.service-modal-backdrop{align-items:center}.service-modal{border-radius:20px}}
+/* Equipo — dark native select controls */
+select,
+select option {
+  color: #E8C66F;
+  background-color: #1A211C;
+}
 
+select {
+  color-scheme: dark;
+}
+
+select option {
+  color: #F2F4EF;
+  background-color: #1A211C;
+}
