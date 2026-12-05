@@ -10,6 +10,7 @@ import { supabase } from "./lib/supabase";
 import AdminDashboard from "./AdminDashboard";
 import ServicePlans from "./ServicePlans";
 import "./styles.css";
+import Schedule from "./Schedule";
 
 const DAILY_SCRIPTURES = [
   { verse: "Lamentations 3:22–23", text: "His mercies never come to an end; they are new every morning." },
@@ -738,7 +739,7 @@ function App() {
           </div>
         )}
 
-        {tab === "Schedule" && (
+        {tab === "Schedule" && <Schedule profile={profile} />}
           <div className="minimal-page">
             <section className="minimal-greeting">
               <p className="eyebrow">PLAN AHEAD</p>
