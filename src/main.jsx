@@ -11,6 +11,7 @@ import AdminDashboard from "./AdminDashboard";
 import ServicePlans from "./ServicePlans";
 import "./styles.css";
 import Schedule from "./Schedule";
+import Tasks from "./Tasks";
 
 const DAILY_SCRIPTURES = [
   { verse: "Lamentations 3:22–23", text: "His mercies never come to an end; they are new every morning." },
@@ -740,6 +741,7 @@ function App() {
         )}
 
               {tab === "Schedule" && <Schedule profile={profile} />}
+        {tab === "Tasks" && <Tasks profile={profile} />}
 
         {tab === "Team" && (
           <div className="minimal-page">
@@ -878,6 +880,7 @@ function App() {
         {[
           { name: "Home", icon: Home },
           { name: "Schedule", icon: CalendarDays },
+      { name: "Tasks", icon: CheckCircle2 },
       { name: "Service", icon: ClipboardList },
           { name: "Team", icon: Users },
           { name: "Library", icon: Library },
