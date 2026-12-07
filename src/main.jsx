@@ -1,10 +1,17 @@
-
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
-  Home, CalendarDays, Users, Library, ChevronRight,
-CheckCircle2, Clock3, Sparkles, FileText, Search, LogOut, ShieldCheck,
-ClipboardList
+  Home,
+  CalendarDays,
+  Users,
+  Library,
+  ChevronRight,
+  CheckCircle2,
+  FileText,
+  Search,
+  LogOut,
+  ShieldCheck,
+  ClipboardList
 } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import AdminDashboard from "./AdminDashboard";
@@ -34,7 +41,9 @@ function Brand() {
   return (
     <div className="brand">
       <div className="brand-mark" aria-label="Equipo logo">
-        <span /><span /><span />
+        <span />
+        <span />
+        <span />
       </div>
       <strong>equipo</strong>
     </div>
@@ -50,23 +59,13 @@ function EmptyContent({ icon: Icon = FileText, text }) {
   );
 }
 
-function WelcomeScreen({ onGetStarted, onSignIn }) {
-  const scripture = getDailyScripture();
+<p className="eyebrow">WELCOME TO EQUIPO</p>
+        <h1>
+          Serve together.
+          <br />
+          <span>Make it meaningful.</span>
+        </h1>
 
-  return (
-    <main className="welcome-screen">
-      <div className="welcome-orbit welcome-orbit-one" />
-      <div className="welcome-orbit welcome-orbit-two" />
-
-      <div className="welcome-brand-wrap">
-        <Brand />
-        <span className="welcome-kicker">ONE TEAM · ONE PURPOSE</span>
-      </div>
-
-      <section className="welcome-copy">
-        <div className="welcome-emblem"><span /><span /><span /></div>
-        <p className="eyebrow">WELCOME TO EQUIPO</p>
-        <h1>Serve together.<br /><span>Make it meaningful.</span></h1>
         <p className="welcome-description">
           A place for your team to plan, serve, and make every moment count.
         </p>
@@ -128,7 +127,7 @@ function App() {
     }
   }, []);
 
-  useEffect(() => {
+useEffect(() => {
     if (!supabase) {
       setLoading(false);
       return;
@@ -171,7 +170,7 @@ function App() {
       }
     }
 
-    loadSections();
+loadSections();
   }, []);
 
   useEffect(() => {
@@ -197,6 +196,7 @@ function App() {
       }
 
       setProfile(data);
+
       if (data.status !== "active") return;
 
       const { data: taskData, error: taskError } = await supabase
@@ -204,6 +204,7 @@ function App() {
         .select("id, title, due_at, completed_at")
         .order("due_at", { ascending: true })
         .limit(10);
+
       if (!taskError) setTasks(taskData || []);
 
       const { data: slotData, error: slotError } = await supabase
@@ -211,12 +212,14 @@ function App() {
         .select("id, starts_at, ends_at, role, venue")
         .order("starts_at", { ascending: true })
         .limit(20);
-      if (!slotError) setScheduleSlots(slotData || []);
+
+if (!slotError) setScheduleSlots(slotData || []);
 
       const { data: memberData, error: memberError } = await supabase
         .from("team_directory_entries")
         .select("id, full_name, app_role")
         .order("full_name", { ascending: true });
+
       if (!memberError) setTeamMembers(memberData || []);
 
       const { data: assetData, error: assetError } = await supabase
@@ -225,6 +228,7 @@ function App() {
         .is("deleted_at", null)
         .order("created_at", { ascending: false })
         .limit(50);
+
       if (!assetError) setAssets(assetData || []);
     }
 
@@ -249,7 +253,7 @@ function App() {
     if (error) setError(error.message);
   }
 
-  async function requestPasswordReset(event) {
+async function requestPasswordReset(event) {
     event.preventDefault();
     setError("");
     setSuccess("");
@@ -260,12 +264,14 @@ function App() {
     }
 
     const cleanEmail = email.trim().toLowerCase();
+
     if (!cleanEmail) {
       setError("Enter your email address first.");
       return;
     }
 
     setSubmitting(true);
+
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
         redirectTo: window.location.origin
@@ -288,7 +294,7 @@ function App() {
     setError("");
     setSuccess("");
 
-    if (recoveryPassword.length < 8) {
+if (recoveryPassword.length < 8) {
       setError("Your new password must contain at least 8 characters.");
       return;
     }
@@ -304,6 +310,7 @@ function App() {
     }
 
     setSubmitting(true);
+
     try {
       const { error } = await supabase.auth.updateUser({
         password: recoveryPassword
@@ -312,6 +319,7 @@ function App() {
       if (error) throw error;
 
       await supabase.auth.signOut();
+
       setRecoveryMode(false);
       setRecoveryPassword("");
       setRecoveryConfirmPassword("");
@@ -329,7 +337,7 @@ function App() {
     }
   }
 
-  async function signUp(event) {
+async function signUp(event) {
     event.preventDefault();
     setError("");
     setSuccess("");
@@ -355,6 +363,7 @@ function App() {
     }
 
     setSubmitting(true);
+
     try {
       const { data, error } = await supabase.auth.signUp({
         email: email.trim().toLowerCase(),
@@ -369,11 +378,13 @@ function App() {
         }
       });
 
-      if (error) throw error;
+if (error) throw error;
+
       if (data.session) await supabase.auth.signOut();
 
       setPassword("");
       setAuthMode("signin");
+
       setSuccess(
         data.session
           ? "Your application has been submitted. Please wait for administrator approval."
@@ -390,6 +401,7 @@ function App() {
     if (!supabase) return;
 
     const completed = task.completed_at ? null : new Date().toISOString();
+
     const { error } = await supabase
       .from("tasks")
       .update({ completed_at: completed })
@@ -408,11 +420,17 @@ function App() {
     await supabase?.auth.signOut();
   }
 
+async function signOut() {
+    await supabase?.auth.signOut();
+  }
+
   const filteredAssets = assets.filter(asset => {
     const query = librarySearch.trim().toLowerCase();
+
     if (!query) return true;
 
     const tags = Array.isArray(asset.tags) ? asset.tags : [asset.tags || ""];
+
     return [asset.name || "", asset.type || "", ...tags]
       .join(" ")
       .toLowerCase()
@@ -446,7 +464,7 @@ function App() {
               required
             />
 
-            <label>Confirm new password</label>
+<label>Confirm new password</label>
             <input
               type="password"
               value={recoveryConfirmPassword}
@@ -484,7 +502,7 @@ function App() {
     );
   }
 
-  if (!session) {
+if (!session) {
     return (
       <main className="auth-screen">
         <div className="auth-card">
@@ -518,7 +536,7 @@ function App() {
                 </button>
               </form>
 
-              <button
+<button
                 className="auth-switch"
                 type="button"
                 onClick={() => {
@@ -562,7 +580,7 @@ function App() {
                       required
                     />
 
-                    <label>Team section</label>
+<label>Team section</label>
                     <select
                       value={sectionId}
                       onChange={e => setSectionId(e.target.value)}
@@ -571,7 +589,9 @@ function App() {
                     >
                       {!sections.length && <option value="">Loading sections...</option>}
                       {sections.map(section => (
-                        <option key={section.id} value={section.id}>{section.name}</option>
+                        <option key={section.id} value={section.id}>
+                          {section.name}
+                        </option>
                       ))}
                     </select>
 
@@ -592,8 +612,7 @@ function App() {
                   autoComplete="email"
                   required
                 />
-
-                <label>Password</label>
+<label>Password</label>
                 <input
                   type="password"
                   value={password}
@@ -614,7 +633,9 @@ function App() {
                 >
                   {submitting
                     ? "Please wait..."
-                    : authMode === "signin" ? "Sign in" : "Create account"}
+                    : authMode === "signin"
+                      ? "Sign in"
+                      : "Create account"}
                   <ChevronRight size={18} />
                 </button>
               </form>
@@ -633,7 +654,7 @@ function App() {
                 </button>
               )}
 
-              <button
+<button
                 className="auth-switch"
                 type="button"
                 onClick={() => {
@@ -650,12 +671,16 @@ function App() {
               <p className="muted small">
                 New registrations require administrator approval before team access.
               </p>
-
-              <button className="welcome-signin" type="button" onClick={() => setShowWelcome(true)}>
-                Back to welcome screen
-              </button>
             </>
           )}
+
+          <button
+            className="welcome-signin"
+            type="button"
+            onClick={() => setShowWelcome(true)}
+          >
+            Back to welcome screen
+          </button>
         </div>
       </main>
     );
@@ -669,14 +694,16 @@ function App() {
           <h1>Account pending</h1>
           <p className="muted">
             Your account is not yet approved for team access. Please contact your team administrator.
-          </p>
-          <button className="secondary-button" onClick={signOut}>Sign out</button>
+</p>
+          <button className="secondary-button" onClick={signOut}>
+            Sign out
+          </button>
         </div>
       </main>
     );
   }
 
-    return (
+  return (
     <div className="app-shell">
       <header className="topbar">
         <Brand />
@@ -687,6 +714,7 @@ function App() {
 
       <main className="content">
         {tab === "Service" && <ServicePlans profile={profile} />}
+
         {tab === "Home" && (
           <div className="minimal-page">
             <section className="minimal-greeting">
@@ -699,84 +727,66 @@ function App() {
                 <span className="eyebrow">NEXT SERVICE</span>
                 <span className="minimal-status">UPCOMING</span>
               </div>
+
               <h2>Ready to serve.</h2>
               <p>Your next assignment starts here.</p>
+
               <button onClick={() => setTab("Schedule")}>
                 View schedule <ChevronRight size={17} />
               </button>
             </section>
 
-            <section className="minimal-section">
+<section className="minimal-section">
               <div className="minimal-section-heading">
                 <h2>My tasks</h2>
                 <span>{tasks.length}</span>
               </div>
 
               <div className="task-list">
-                {tasks.length ? tasks.map(task => (
-                  <button className="task-row" key={task.id} onClick={() => toggleTask(task)}>
-                    <CheckCircle2 size={20} className={task.completed_at ? "done" : ""} />
-                    <span className={task.completed_at ? "task-done" : ""}>
-                      {task.title}
-                      <small>
-                        {task.due_at
-                          ? new Date(task.due_at).toLocaleDateString()
-                          : "No due date"}
-                      </small>
-                    </span>
-                    <ChevronRight size={17} />
-                  </button>
-                )) : (
+                {tasks.length ? (
+                  tasks.map(task => (
+                    <button
+                      className="task-row"
+                      key={task.id}
+                      onClick={() => toggleTask(task)}
+                    >
+                      <CheckCircle2
+                        size={20}
+                        className={task.completed_at ? "done" : ""}
+                      />
+                      <span className={task.completed_at ? "task-done" : ""}>
+                        {task.title}
+                        <small>
+                          {task.due_at
+                            ? new Date(task.due_at).toLocaleDateString()
+                            : "No due date"}
+                        </small>
+                      </span>
+                      <ChevronRight size={17} />
+                    </button>
+                  ))
+                ) : (
                   <EmptyContent icon={CheckCircle2} text="No tasks yet." />
                 )}
               </div>
             </section>
 
-            <button className="minimal-quick-link" onClick={() => setTab("Team")}>
-              <span className="minimal-quick-icon"><Users size={19} /></span>
+            <button
+              className="minimal-quick-link"
+              onClick={() => setTab("Team")}
+            >
+              <span className="minimal-quick-icon">
+                <Users size={19} />
+              </span>
               <span>My team</span>
               <ChevronRight size={18} />
             </button>
           </div>
         )}
 
-              {tab === "Schedule" && <Schedule profile={profile} />}
+tab === "Schedule" && <Schedule profile={profile} />}
+
         {tab === "Tasks" && <Tasks profile={profile} />}
-
-      
-
-            <section className="minimal-section">
-              <div className="minimal-section-heading">
-                <h2>Upcoming</h2>
-                <span>{scheduleSlots.length}</span>
-              </div>
-
-              {scheduleSlots.length ? (
-                <div className="task-list">
-                  {scheduleSlots.map(slot => (
-                    <article className="task-row" key={slot.id}>
-                      <CalendarDays size={20} />
-                      <span>
-                        {slot.role || "Service assignment"}
-                        <small>
-                          {slot.starts_at
-                            ? new Date(slot.starts_at).toLocaleString([], {
-                                dateStyle: "medium",
-                                timeStyle: "short"
-                              })
-                            : "Date to be confirmed"}
-                        </small>
-                      </span>
-                      <Clock3 size={17} />
-                    </article>
-                  ))}
-                </div>
-              ) : (
-                <EmptyContent icon={CalendarDays} text="No upcoming assignments." />
-              )}
-            </section>
-          </div>
-        )}
 
         {tab === "Team" && (
           <div className="minimal-page">
@@ -799,9 +809,11 @@ function App() {
                       <span>
                         {member.full_name}
                         <small>
-                          {member.app_role === "admin" ? "Administrator"
-                            : member.app_role === "leader" ? "Team leader"
-                            : "Team member"}
+                          {member.app_role === "admin"
+                            ? "Administrator"
+                            : member.app_role === "leader"
+                              ? "Team leader"
+                              : "Team member"}
                         </small>
                       </span>
                     </article>
@@ -814,7 +826,7 @@ function App() {
           </div>
         )}
 
-        {tab === "Library" && (
+{tab === "Library" && (
           <div className="minimal-page">
             <section className="minimal-greeting">
               <p className="eyebrow">TEAM RESOURCES</p>
@@ -857,7 +869,7 @@ function App() {
                   ))}
                 </div>
               ) : (
-                <EmptyContent
+<EmptyContent
                   icon={Library}
                   text={librarySearch ? "No matching resources." : "No shared files yet."}
                 />
@@ -875,13 +887,16 @@ function App() {
         {[
           { name: "Home", icon: Home },
           { name: "Schedule", icon: CalendarDays },
-      { name: "Tasks", icon: CheckCircle2 },
-      { name: "Service", icon: ClipboardList },
+          { name: "Tasks", icon: CheckCircle2 },
+          { name: "Service", icon: ClipboardList },
           { name: "Team", icon: Users },
           { name: "Library", icon: Library },
-          ...(profile.role === "admin" ? [{ name: "Admin", icon: ShieldCheck }] : [])
+          ...(profile.role === "admin"
+            ? [{ name: "Admin", icon: ShieldCheck }]
+            : [])
         ].map(item => {
           const Icon = item.icon;
+
           return (
             <button
               key={item.name}
@@ -898,8 +913,29 @@ function App() {
     </div>
   );
 }
+
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <App />
   </React.StrictMode>
 );
+
+function WelcomeScreen({ onGetStarted, onSignIn }) {
+  const scripture = getDailyScripture();
+
+  return (
+    <main className="welcome-screen">
+      <div className="welcome-orbit welcome-orbit-one" />
+      <div className="welcome-orbit welcome-orbit-two" />
+
+      <div className="welcome-brand-wrap">
+        <Brand />
+        <span className="welcome-kicker">ONE TEAM · ONE PURPOSE</span>
+      </div>
+
+      <section className="welcome-copy">
+        <div className="welcome-emblem">
+          <span />
+          <span />
+          <span />
+        </div>
