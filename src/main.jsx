@@ -743,12 +743,7 @@ function App() {
               {tab === "Schedule" && <Schedule profile={profile} />}
         {tab === "Tasks" && <Tasks profile={profile} />}
 
-        {tab === "Team" && (
-          <div className="minimal-page">
-            <section className="minimal-greeting">
-              <p className="eyebrow">PLAN AHEAD</p>
-              <h1>Schedule</h1>
-            </section>
+      
 
             <section className="minimal-section">
               <div className="minimal-section-heading">
